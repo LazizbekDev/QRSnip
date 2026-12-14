@@ -6,7 +6,9 @@
   "scripts": {
     "build:decoder": "node scripts/build-decoder.mjs",
     "check:permissions": "node scripts/check-unused-permissions.mjs",
-    "pack": "npm run build:decoder && bash pack.sh"
+    "pack": "npm run build:decoder && bash pack.sh",
+    "pack:firefox": "npm run build:decoder && bash pack.sh --firefox",
+    "pack:all": "npm run build:decoder && bash pack.sh --all"
   },
   "repository": {
     "type": "git",

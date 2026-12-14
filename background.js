@@ -1,6 +1,7 @@
 // ─── QRSnip · Background Service Worker ──────────────────────────────────────
 
 const CROPPER_URL = () => chrome.runtime.getURL("cropper.html");
+const IS_FIREFOX = chrome.runtime.getURL("").startsWith("moz-extension://");
 
 const SCAN_SESSION_KEYS = [
   "sourceTabId",
@@ -27,7 +28,10 @@ function registerUninstallSurvey() {
 
 registerUninstallSurvey();
 
-chrome.runtime.onInstalled.addListener(() => {
+chrome.runtime.onInstalled.addListener(({ reason }) => {
+  // First run only, not on updates.
+  if (reason === "install") void chrome.tabs.create({ url: chrome.runtime.getURL("welcome.html") });
+
   chrome.contextMenus.removeAll(() => {
     chrome.contextMenus.create({
       id: "qrsnip-scan-image",
@@ -121,6 +125,8 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
  */
 function classifyRestrictedUrl(url) {
   if (!url || typeof url !== "string") return null;
+  // Our own first-run guide holds a sample code that is meant to be scanned.
+  if (url === chrome.runtime.getURL("welcome.html")) return null;
   try {
     const u = new URL(url);
     const proto = u.protocol;
@@ -138,11 +144,15 @@ function classifyRestrictedUrl(url) {
         "chrome-native:",
         "devtools:",
         "view-source:",
+        "resource:",
+        "jar:",
       ].includes(proto)
     ) {
       return "browser_page";
     }
-    if (proto === "chrome-extension:" || proto === "extension:") return "extension_page";
+    if (proto === "chrome-extension:" || proto === "extension:" || proto === "moz-extension:") {
+      return "extension_page";
+    }
     const host = u.hostname;
     if (host === "chromewebstore.google.com") return "webstore";
     if (host === "chrome.google.com" && u.pathname.startsWith("/webstore")) return "webstore";
@@ -189,6 +199,9 @@ async function captureVisibleTabDataUrl(windowId, quality = 92) {
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function isFileAccessAllowed() {
+  // Firefox has no per-extension "file URL" toggle (the API always reports false);
+  // activeTab covers the tab the user invoked us on, so just try the capture.
+  if (IS_FIREFOX) return true;
   try {
     return await chrome.extension.isAllowedFileSchemeAccess();
   } catch (_) {
@@ -229,7 +242,7 @@ async function captureToSession(tab) {
     console.error("[QRSnip] Capture failed:", err);
     let reason = classifyCaptureError(err);
     if (reason === "rate") reason = "capture_failed";
-    if (isFileTab) reason = "file_access";
+    if (isFileTab && !IS_FIREFOX) reason = "file_access";
     await persistCropperSession(tab, { scanSource: "empty", openHint: reason }, { omitCapture: true });
     return;
   }

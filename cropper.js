@@ -55,18 +55,19 @@ const NOTICE_ICONS = {
 
 /** reason → presentation. tone: "lock" (by design) | "warn" (try again). */
 const NOTICE_REASONS = {
-  webstore: { icon: "lock", tone: "lock", eyebrow: "notice_eyebrow_protected", actions: ["choose", "back"] },
-  browser_page: { icon: "shield", tone: "lock", eyebrow: "notice_eyebrow_protected", actions: ["choose", "back"] },
-  extension_page: { icon: "shield", tone: "lock", eyebrow: "notice_eyebrow_protected", actions: ["choose", "back"] },
-  policy: { icon: "lock", tone: "lock", eyebrow: "notice_eyebrow_protected", actions: ["choose", "back"] },
+  webstore: { icon: "lock", tone: "lock", eyebrow: "notice_eyebrow_protected", actions: ["choose", "camera", "back"] },
+  browser_page: { icon: "shield", tone: "lock", eyebrow: "notice_eyebrow_protected", actions: ["choose", "camera", "back"] },
+  extension_page: { icon: "shield", tone: "lock", eyebrow: "notice_eyebrow_protected", actions: ["choose", "camera", "back"] },
+  policy: { icon: "lock", tone: "lock", eyebrow: "notice_eyebrow_protected", actions: ["choose", "camera", "back"] },
   file_access: { icon: "folder", tone: "warn", eyebrow: "notice_eyebrow_permission", actions: ["file_settings", "choose"] },
   no_access: { icon: "alert", tone: "warn", eyebrow: "notice_eyebrow_failed", actions: ["retry", "choose"] },
   protected: { icon: "eyeoff", tone: "warn", eyebrow: "notice_eyebrow_blank", actions: ["retry", "choose"] },
   capture_failed: { icon: "alert", tone: "warn", eyebrow: "notice_eyebrow_failed", actions: ["retry", "choose"] },
-  quota: { icon: "expand", tone: "warn", eyebrow: "notice_eyebrow_failed", actions: ["choose", "back"] },
+  quota: { icon: "expand", tone: "warn", eyebrow: "notice_eyebrow_failed", actions: ["choose", "camera", "back"] },
 };
 
 const ACTION_ICONS = {
+  camera: `<path d="M3 8a2 2 0 012-2h2.5L9 4h6l1.5 2H19a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V8z"/><circle cx="12" cy="13" r="3.5"/>`,
   choose: `<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/>`,
   retry: `<path d="M21 12a9 9 0 11-3-6.7L21 8"/><path d="M21 3v5h-5"/>`,
   back: `<path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/>`,
@@ -167,8 +168,8 @@ function initSnip({ empty, openHint }) {
   let autoScanRunning = false;
   let autoscanFoundCodes = false;
   let currentResults = [];
-  let reviewImpressionCounted = false;
-  let reviewPromptTimer = null;
+  let camera = null;
+  let resultFromCamera = false;
   let keyHandler = null;
   let activePointerId = null;
   let activeNotice = null;
@@ -182,7 +183,6 @@ function initSnip({ empty, openHint }) {
 
   buildOverlay();
   bindGlobalDropPaste();
-  maybeShowReviewPrompt(1400);
   initDecoder().catch((err) => {
     console.error("[QRSnip] Decoder init failed:", err);
     showToast(t("toast_decoder_unavailable"), "error");
@@ -222,6 +222,10 @@ function initSnip({ empty, openHint }) {
       <kbd class="qrs-kbd">Esc</kbd>
       <span class="qrs-dock-muted">${escapeHtml(t("cancel"))}</span>
       <span class="qrs-dock-spacer"></span>
+      <button type="button" class="qrs-tool-btn qrs-tool-btn--camera" id="qrs-camera-btn" title="${escapeHtml(t("camera_title"))}">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ACTION_ICONS.camera}</svg>
+        ${escapeHtml(t("camera_btn"))}
+      </button>
       <button type="button" class="qrs-tool-btn" id="qrs-history-btn" title="${escapeHtml(t("scan_history"))}">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/>
@@ -266,6 +270,10 @@ function initSnip({ empty, openHint }) {
     keyHandler = onKeyDown;
     document.addEventListener("keydown", keyHandler);
 
+    document.getElementById("qrs-camera-btn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      openCamera();
+    });
     document.getElementById("qrs-history-btn").addEventListener("click", (e) => {
       e.stopPropagation();
       openHistoryPanel();
@@ -332,6 +340,7 @@ function initSnip({ empty, openHint }) {
     const host = noticeHost();
     const actionLabel = {
       choose: t("notice_action_choose"),
+      camera: t("camera_title"),
       retry: t("notice_action_retry"),
       back: t("notice_action_back"),
       file_settings: t("notice_action_file_settings"),
@@ -386,6 +395,7 @@ function initSnip({ empty, openHint }) {
       e.stopPropagation();
       const action = btn.dataset.action;
       if (action === "choose") fileInput.click();
+      else if (action === "camera") openCamera();
       else if (action === "back") closeWindow();
       else if (action === "file_settings") {
         chrome.tabs.create({ url: `chrome://extensions/?id=${chrome.runtime.id}` });
@@ -497,6 +507,10 @@ function initSnip({ empty, openHint }) {
 
   function onKeyDown(e) {
     if (e.key === "Escape") {
+      if (camera) {
+        camera.close();
+        return;
+      }
       if (settingsOpen) {
         closeSettingsPanel();
         return;
@@ -514,7 +528,7 @@ function initSnip({ empty, openHint }) {
       return;
     }
 
-    if (!modalOpen) return;
+    if (!modalOpen || camera) return;
     if (e.key === "c" || e.key === "C") {
       if (e.metaKey || e.ctrlKey) return;
       e.preventDefault();
@@ -548,7 +562,12 @@ function initSnip({ empty, openHint }) {
   }
 
   function scanAgain() {
-    dismissReviewPrompt(true);
+    if (resultFromCamera) {
+      document.getElementById("qrs-modal")?.remove();
+      modalOpen = false;
+      openCamera();
+      return;
+    }
     const modal = document.getElementById("qrs-modal");
     if (modal) dismissModal(modal, false);
     resetSelection();
@@ -669,9 +688,8 @@ function initSnip({ empty, openHint }) {
   async function openAutoscanResult(det) {
     const parsed = parsePayload(det.rawValue, det.format);
     currentResults = [parsed];
-    await addHistoryEntry({ format: parsed.format, type: parsed.type, raw: parsed.raw });
-    await noteSuccessfulScan();
-    showResultModal(parsed);
+    resultFromCamera = false;
+    await addHistoryEntry({ format: parsed.format, type: parsed.type, raw: parsed.raw });    showResultModal(parsed);
   }
 
   function renderAutoscanChips(detections) {
@@ -702,7 +720,7 @@ function initSnip({ empty, openHint }) {
     });
   }
 
-  async function runAutoScan() {
+  async function runAutoScan({ enhance = false } = {}) {
     if (autoScanRunning || modalOpen) return;
 
     const img = document.getElementById("screenshot-bg");
@@ -721,7 +739,7 @@ function initSnip({ empty, openHint }) {
 
     try {
       await initDecoder();
-      const detections = await detectCodesWithBounds(img);
+      const detections = await detectCodesWithBounds(img, { enhance });
       const elapsed = performance.now() - fxStarted;
       if (elapsed < MIN_FX_MS) await sleep(MIN_FX_MS - elapsed);
 
@@ -812,7 +830,7 @@ function initSnip({ empty, openHint }) {
 
     let barcodes = [];
     try {
-      barcodes = await detectCodes(canvas);
+      barcodes = await detectCodes(canvas, { enhance: true });
     } catch (_) {
       showToast(t("toast_decode_error"), "error");
       resetSelection();
@@ -829,13 +847,12 @@ function initSnip({ empty, openHint }) {
       parsePayload(b.rawValue || "", b.format || "unknown")
     );
     currentResults = results;
+    resultFromCamera = false;
 
     // Persist all detections to history
     for (const r of results) {
       await addHistoryEntry({ format: r.format, type: r.type, raw: r.raw });
     }
-
-    await noteSuccessfulScan();
 
     if (results.length === 1) {
       showResultModal(results[0]);
@@ -865,7 +882,7 @@ function initSnip({ empty, openHint }) {
 
     let barcodes = [];
     try {
-      barcodes = await detectCodes(imgEl);
+      barcodes = await detectCodes(imgEl, { enhance: true });
     } catch (_) {
       scanEl.remove();
       showToast(t("toast_decode_image"), "error");
@@ -885,17 +902,43 @@ function initSnip({ empty, openHint }) {
       parsePayload(b.rawValue || "", b.format || "unknown")
     );
     currentResults = results;
+    resultFromCamera = false;
     for (const r of results) {
       await addHistoryEntry({ format: r.format, type: r.type, raw: r.raw });
     }
-
-    await noteSuccessfulScan();
 
     if (results.length === 1) {
       showResultModal(results[0]);
     } else {
       showMultiResultModal(results);
     }
+  }
+
+  // ─── Camera ──────────────────────────────────────────────────────────────
+  function openCamera() {
+    if (camera) return;
+    closeHistoryPanel();
+    closeSettingsPanel();
+    modalOpen = true; // blocks drop / paste / auto-scan while the camera is up
+    camera = openCameraScanner({
+      onClose: () => {
+        camera = null;
+        modalOpen = false;
+      },
+      onResult: (codes) => void showCameraResults(codes),
+    });
+  }
+
+  async function showCameraResults(codes) {
+    const results = codes.map((c) => parsePayload(c.rawValue || "", c.format || "unknown"));
+    currentResults = results;
+    resultFromCamera = true;
+    modalOpen = true;
+    for (const r of results) {
+      await addHistoryEntry({ format: r.format, type: r.type, raw: r.raw });
+    }
+    if (results.length === 1) showResultModal(results[0]);
+    else showMultiResultModal(results);
   }
 
   // ─── Drop / Paste ────────────────────────────────────────────────────────
@@ -946,7 +989,7 @@ function initSnip({ empty, openHint }) {
     }
 
     if (autoScanEnabled) {
-      await runAutoScan();
+      await runAutoScan({ enhance: true });
     } else {
       await detectFromImageElement(bgImg);
     }
@@ -991,7 +1034,6 @@ function initSnip({ empty, openHint }) {
 
   // ─── Result Modal (single) ───────────────────────────────────────────────
   function showResultModal(parsed) {
-    dismissReviewPrompt(true);
     modalOpen = true;
     document.getElementById("qrs-modal")?.remove();
 
@@ -1071,36 +1113,23 @@ function initSnip({ empty, openHint }) {
     });
 
     wireResultModal(modal, parsed, primaryIsCopy);
+    attachReviewPrompt(modal, [parsed]);
   }
 
-  // ─── Rate strip ──────────────────────────────────────────────────────────
-  // Small one-line ask above the dock. Shown only while the user is idle
-  // (no result modal / panel open), so it never competes with the scan result
-  // and is not torn down by "Open link". Asked of every user, no incentive.
-  // "Rate" or "Not now" ends it for good; ignoring it only counts an impression.
+  // ─── Review row ──────────────────────────────────────────────────────────
+  // One compact row at the bottom of every successful result. Asked of every
+  // user, no incentive. "Not now" hides it for this result only.
 
-  function maybeShowReviewPrompt(delayMs = 700) {
-    clearTimeout(reviewPromptTimer);
-    reviewPromptTimer = setTimeout(async () => {
-      reviewPromptTimer = null;
-      // Never ask for a rating while we're explaining why capture didn't work.
-      if (modalOpen || historyOpen || settingsOpen || activeNotice) return;
-      if (document.getElementById("qrs-review-prompt")) return;
-      if (!(await shouldShowReviewPrompt())) return;
-      if (modalOpen || historyOpen || settingsOpen || activeNotice) return;
-      showReviewPrompt();
-    }, delayMs);
-  }
-
-  function showReviewPrompt() {
-    if (!reviewImpressionCounted) {
-      reviewImpressionCounted = true;
-      void noteReviewPromptImpression();
-    }
+  function attachReviewPrompt(modal, results) {
+    // Not the moment to ask while we're warning about a risky link.
+    if (results.some((r) => r.link && (r.link.level === "warn" || r.link.level === "danger"))) return;
+    // Nothing to rate yet on the first-run sample.
+    if (results.some((r) => r.raw === WELCOME_DEMO_TEXT)) return;
+    const inner = modal.querySelector(".qrs-modal-inner");
+    if (!REVIEW_URL || !inner) return;
 
     const el = document.createElement("div");
     el.id = "qrs-review-prompt";
-    el.setAttribute("role", "status");
     el.innerHTML = `
       <span class="qrs-review-star" aria-hidden="true">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="none">
@@ -1108,41 +1137,11 @@ function initSnip({ empty, openHint }) {
         </svg>
       </span>
       <span class="qrs-review-text">${escapeHtml(t("review_title"))}</span>
-      <a class="qrs-review-rate" id="qrs-review-link" href="${REVIEW_URL}" target="_blank" rel="noopener noreferrer">${escapeHtml(t("review_share"))}</a>
+      <a class="qrs-review-rate" id="qrs-review-link" href="${REVIEW_URL}" target="_blank" rel="noopener noreferrer">${escapeHtml(IS_FIREFOX ? t("rate_firefox") : t("review_share"))}</a>
       <button type="button" class="qrs-review-later" id="qrs-review-later">${escapeHtml(t("review_later"))}</button>
     `;
-
-    // Keep clicks on the strip from starting a snip selection underneath.
-    el.addEventListener("pointerdown", (e) => e.stopPropagation());
-
-    document.documentElement.appendChild(el);
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => el.classList.add("qrs-review-prompt--visible"));
-    });
-
-    el.querySelector("#qrs-review-later")?.addEventListener("click", () => {
-      void markReviewPromptDone();
-      dismissReviewPrompt();
-    });
-    el.querySelector("#qrs-review-link")?.addEventListener("click", () => {
-      void markReviewPromptDone();
-      setTimeout(() => dismissReviewPrompt(), 120);
-    });
-  }
-
-  /** Hide the strip for now (does not mark it answered). */
-  function dismissReviewPrompt(instant) {
-    clearTimeout(reviewPromptTimer);
-    reviewPromptTimer = null;
-    const el = document.getElementById("qrs-review-prompt");
-    if (!el) return;
-    if (instant) {
-      el.remove();
-      return;
-    }
-    el.classList.remove("qrs-review-prompt--visible");
-    el.classList.add("qrs-review-prompt--out");
-    setTimeout(() => el.remove(), 260);
+    inner.appendChild(el);
+    el.querySelector("#qrs-review-later")?.addEventListener("click", () => el.remove());
   }
 
   function wireResultModal(modal, parsed, primaryIsCopy) {
@@ -1193,7 +1192,6 @@ function initSnip({ empty, openHint }) {
   }
 
   function openHistoryFromModal(modal) {
-    dismissReviewPrompt(true);
     if (modal) {
       modal.remove();
       modalOpen = false;
@@ -1367,7 +1365,6 @@ function initSnip({ empty, openHint }) {
 
   // ─── Multi Result Modal ──────────────────────────────────────────────────
   function showMultiResultModal(results) {
-    dismissReviewPrompt(true);
     modalOpen = true;
     document.getElementById("qrs-modal")?.remove();
 
@@ -1433,6 +1430,7 @@ function initSnip({ empty, openHint }) {
     requestAnimationFrame(() => {
       requestAnimationFrame(() => modal.classList.add("qrs-modal--visible"));
     });
+    attachReviewPrompt(modal, results);
 
     document.getElementById("qrs-close-btn")?.addEventListener("click", () =>
       dismissModal(modal, false)
@@ -1457,7 +1455,6 @@ function initSnip({ empty, openHint }) {
   }
 
   function dismissModal(modal, closeWindowAfter) {
-    dismissReviewPrompt(true);
     modal.classList.remove("qrs-modal--visible");
     setTimeout(() => {
       modal.remove();
@@ -1466,7 +1463,6 @@ function initSnip({ empty, openHint }) {
         closeWindow();
       } else {
         resetSelection();
-        maybeShowReviewPrompt();
       }
     }, 280);
   }
@@ -1478,7 +1474,6 @@ function initSnip({ empty, openHint }) {
       return;
     }
     closeSettingsPanel();
-    dismissReviewPrompt(true);
     historyOpen = true;
     document.getElementById("qrs-history-panel")?.remove();
 
@@ -1551,6 +1546,7 @@ function initSnip({ empty, openHint }) {
         const entry = byId[btn.getAttribute("data-id")];
         if (!entry) return;
         closeHistoryPanel();
+        resultFromCamera = false;
         showResultModal(parsePayload(entry.raw, entry.format));
       });
     });
@@ -1566,8 +1562,12 @@ function initSnip({ empty, openHint }) {
     setTimeout(() => {
       panel.remove();
       historyOpen = false;
-      maybeShowReviewPrompt();
     }, 220);
+  }
+
+  /** Firefox 137+ can open its shortcut manager; extensions can't open about:addons directly. */
+  function canOpenShortcutSettings() {
+    return !IS_FIREFOX || typeof chrome.commands?.openShortcutSettings === "function";
   }
 
   async function getShortcutLabel() {
@@ -1588,7 +1588,6 @@ function initSnip({ empty, openHint }) {
       return;
     }
     closeHistoryPanel();
-    dismissReviewPrompt(true);
     settingsOpen = true;
     document.getElementById("qrs-settings-panel")?.remove();
 
@@ -1655,13 +1654,21 @@ function initSnip({ empty, openHint }) {
           <span class="qrs-settings-label-title">${escapeHtml(t("shortcut"))}</span>
           <kbd class="qrs-kbd">${escapeHtml(shortcutLabel)}</kbd>
         </div>
-        <p class="qrs-settings-label-hint">${escapeHtml(t("shortcut_hint"))}</p>
-        <button type="button" class="qrs-btn qrs-btn--ghost qrs-settings-shortcut-btn" id="qrs-open-shortcuts">${escapeHtml(t("set_shortcut"))}</button>
+        ${IS_FIREFOX ? "" : `<p class="qrs-settings-label-hint">${escapeHtml(t("shortcut_hint"))}</p>`}
+        ${
+          canOpenShortcutSettings()
+            ? `<button type="button" class="qrs-btn qrs-btn--ghost qrs-settings-shortcut-btn" id="qrs-open-shortcuts">${escapeHtml(t("set_shortcut"))}</button>`
+            : ""
+        }
       </div>
       <div class="qrs-settings-support">
         <span class="qrs-settings-label-title">${escapeHtml(t("support_title"))}</span>
         <p class="qrs-settings-label-hint">${escapeHtml(t("support_hint"))}</p>
-        <a class="qrs-btn qrs-btn--primary qrs-settings-support-btn" id="qrs-support-rate" href="${REVIEW_URL}" target="_blank" rel="noopener noreferrer">${escapeHtml(t("support_rate"))}</a>
+        ${
+          REVIEW_URL
+            ? `<a class="qrs-btn qrs-btn--primary qrs-settings-support-btn" id="qrs-support-rate" href="${REVIEW_URL}" target="_blank" rel="noopener noreferrer">${escapeHtml(IS_FIREFOX ? t("rate_firefox") : t("support_rate"))}</a>`
+            : ""
+        }
         <a class="qrs-bmc-btn qrs-settings-support-btn" id="qrs-support-coffee" href="${SUPPORT_URL}" target="_blank" rel="noopener noreferrer">${bmcButtonInner(t("support_coffee"))}</a>
       </div>
     `;
@@ -1711,7 +1718,11 @@ function initSnip({ empty, openHint }) {
       location.reload();
     });
     document.getElementById("qrs-open-shortcuts")?.addEventListener("click", () => {
-      chrome.tabs.create({ url: "chrome://extensions/shortcuts" });
+      if (IS_FIREFOX) {
+        void chrome.commands.openShortcutSettings();
+      } else {
+        chrome.tabs.create({ url: "chrome://extensions/shortcuts" });
+      }
     });
   }
 
@@ -1725,7 +1736,6 @@ function initSnip({ empty, openHint }) {
     setTimeout(() => {
       panel.remove();
       settingsOpen = false;
-      maybeShowReviewPrompt();
     }, 220);
   }
 

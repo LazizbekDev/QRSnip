@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QRSnip</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      box-sizing: border-box;
+      background: var(--qrs-ink);
+      color: var(--qrs-text);
+      font-family: var(--qrs-font);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+    main {
+      width: 100%;
+      max-width: 520px;
+      padding: 28px 24px;
+      background: var(--qrs-panel-solid);
+      border: 1px solid var(--qrs-border);
+      border-radius: var(--qrs-radius);
+      text-align: center;
+    }
+    h1 { margin: 0 0 6px; font-size: 22px; }
+    p { margin: 0; }
+    .muted { color: var(--qrs-muted); }
+    .box {
+      margin-top: 18px;
+      padding: 14px 16px;
+      border: 1px solid var(--qrs-border);
+      border-radius: var(--qrs-radius-sm);
+    }
+    .warn { border-color: rgba(251, 191, 36, 0.45); }
+    .warn button { margin-top: 10px; }
+    img {
+      display: block;
+      width: 200px;
+      height: 200px;
+      margin: 14px auto 0;
+      border-radius: var(--qrs-radius-xs);
+      image-rendering: pixelated;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1 data-t="welcome_title"></h1>
+    <p class="muted" data-t="welcome_intro"></p>
+    <div class="box" id="pin"></div>
+    <div class="box warn" id="no-shortcut" hidden>
+      <p data-t="welcome_no_shortcut"></p>
+      <button type="button" class="qrs-btn qrs-btn--primary" id="set-shortcut" data-t="set_shortcut"></button>
+    </div>
+    <div class="box">
+      <p id="try"></p>
+      <img id="demo" src="welcome-demo.png" alt="">
+    </div>
+    <p class="muted box" data-t="welcome_more"></p>
+  </main>
+  <script src="i18n.js"></script>
+  <script src="settings.js"></script>
+  <script src="welcome.js"></script>
+</body>
+</html>

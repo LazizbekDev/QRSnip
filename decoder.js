@@ -165,14 +165,11 @@ function bboxArea(bbox) {
 }
 
 /**
- * Detect barcodes with bounding boxes in natural image pixel coordinates.
- * @param {HTMLCanvasElement | HTMLImageElement} source
+ * One decode pass over a canvas.
+ * @param {HTMLCanvasElement} canvas
  * @returns {Promise<{ rawValue: string, format: string, bbox: { x: number, y: number, width: number, height: number } }[]>}
  */
-async function detectCodesWithBounds(source) {
-  await initDecoder();
-
-  const canvas = toCanvas(source);
+async function detectOnce(canvas) {
   /** @type {Map<string, { rawValue: string, format: string, bbox: { x: number, y: number, width: number, height: number } }>} */
   const byValue = new Map();
 
@@ -234,13 +231,103 @@ async function detectCodesWithBounds(source) {
   return Array.from(byValue.values());
 }
 
+// ─── Second chance for small, blurry or faint codes ─────────────────────────
+// Tried only when the untouched image has no readable code.
+const ENHANCE_PASSES = [
+  { scale: 2, sharpen: { radius: 4, amount: 3 } }, // small and blurred
+  { scale: 2, filter: "grayscale(1) contrast(2.5)" }, // faint and noisy
+  { scale: 1, sharpen: { radius: 2, amount: 2 } }, // slightly soft
+];
+/** Upper size of an enhanced copy, so large images stay responsive. */
+const ENHANCE_MAX_PIXELS = 8_000_000;
+/** White margin added around the copy; a tight crop has no quiet zone. */
+const ENHANCE_PAD = 24;
+
+function blankCanvas(width, height) {
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0, 0, width, height);
+  return { canvas, ctx };
+}
+
+/**
+ * Unsharp mask on the grey values.
+ * @param {HTMLCanvasElement} source
+ */
+function unsharp(source, { radius, amount }) {
+  const { width, height } = source;
+  const blurred = blankCanvas(width, height);
+  blurred.ctx.filter = `blur(${radius}px)`;
+  blurred.ctx.drawImage(source, 0, 0);
+  const soft = blurred.ctx.getImageData(0, 0, width, height).data;
+  const ctx = source.getContext("2d");
+  const image = ctx.getImageData(0, 0, width, height);
+  const d = image.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const grey = (d[i] * 77 + d[i + 1] * 150 + d[i + 2] * 29) >> 8;
+    const softGrey = (soft[i] * 77 + soft[i + 1] * 150 + soft[i + 2] * 29) >> 8;
+    d[i] = d[i + 1] = d[i + 2] = grey + amount * (grey - softGrey); // clamped by the array
+  }
+  ctx.putImageData(image, 0, 0);
+}
+
+/**
+ * @returns {Promise<Awaited<ReturnType<typeof detectOnce>>>} bounding boxes are
+ *   mapped back to the coordinates of `source`.
+ */
+async function detectEnhanced(source) {
+  const fit = Math.sqrt(ENHANCE_MAX_PIXELS / (source.width * source.height));
+  for (const pass of ENHANCE_PASSES) {
+    const scale = Math.min(pass.scale, fit);
+    const width = Math.max(1, Math.round(source.width * scale));
+    const height = Math.max(1, Math.round(source.height * scale));
+    const { canvas, ctx } = blankCanvas(width + 2 * ENHANCE_PAD, height + 2 * ENHANCE_PAD);
+    ctx.imageSmoothingQuality = "high";
+    ctx.filter = pass.filter || "none";
+    ctx.drawImage(source, ENHANCE_PAD, ENHANCE_PAD, width, height);
+    ctx.filter = "none";
+    if (pass.sharpen) unsharp(canvas, pass.sharpen);
+
+    const found = await detectOnce(canvas);
+    if (found.length) {
+      return found.map((r) => ({
+        ...r,
+        bbox: {
+          x: (r.bbox.x - ENHANCE_PAD) / scale,
+          y: (r.bbox.y - ENHANCE_PAD) / scale,
+          width: r.bbox.width / scale,
+          height: r.bbox.height / scale,
+        },
+      }));
+    }
+  }
+  return [];
+}
+
+/**
+ * Detect barcodes with bounding boxes in natural image pixel coordinates.
+ * @param {HTMLCanvasElement | HTMLImageElement} source
+ * @param {{ enhance?: boolean }} [options] enhance: retry sharpened / upscaled
+ *   copies when nothing is found. Slower, so use it where a code is expected.
+ */
+async function detectCodesWithBounds(source, { enhance = false } = {}) {
+  await initDecoder();
+  const canvas = toCanvas(source);
+  const found = await detectOnce(canvas);
+  return found.length || !enhance ? found : detectEnhanced(canvas);
+}
+
 /**
  * Detect barcodes using native API and/or ZXing WASM. Dedupes by raw value.
  * @param {HTMLCanvasElement | HTMLImageElement} source
+ * @param {{ enhance?: boolean }} [options]
  * @returns {Promise<{ rawValue: string, format: string }[]>}
  */
-async function detectCodes(source) {
-  const withBounds = await detectCodesWithBounds(source);
+async function detectCodes(source, options) {
+  const withBounds = await detectCodesWithBounds(source, options);
   return withBounds.map(({ rawValue, format }) => ({ rawValue, format }));
 }
 

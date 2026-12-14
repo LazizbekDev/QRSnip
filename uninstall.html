@@ -64,8 +64,9 @@
     }
     .opt:hover, .opt:focus-visible { border-color: var(--accent); background: var(--accent-soft); }
     .opt:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-    .other { display: none; margin-top: 12px; }
-    .other.on { display: grid; gap: 8px; }
+    .note { display: grid; gap: 8px; margin-top: 16px; }
+    .note[hidden] { display: none; }
+    .note label { font-size: 14px; }
     textarea {
       width: 100%;
       min-height: 80px;
@@ -103,15 +104,16 @@
       <h1 data-t="title"></h1>
       <p data-t="sub"></p>
       <div class="options" id="options"></div>
-      <div class="other" id="other">
-        <textarea id="detail" maxlength="500"></textarea>
-        <button type="button" class="send" id="send" data-t="send"></button>
-      </div>
       <p class="fine"><span data-t="fine"></span> <a href="./" data-t="privacy"></a></p>
     </div>
     <div class="thanks">
       <h1 data-t="thanks_title"></h1>
       <p data-t="thanks_sub"></p>
+      <div class="note" id="note">
+        <label for="detail" id="question"></label>
+        <textarea id="detail" maxlength="500"></textarea>
+        <button type="button" class="send" id="send" data-t="send"></button>
+      </div>
     </div>
   </main>
 
@@ -141,12 +143,21 @@
         alternative: "I switched to another scanner",
         mistake: "I installed it by mistake",
         other: "Other…",
-        placeholder: "What went wrong? (please don’t include personal details)",
+        placeholder: "Type here (please don’t include personal details)",
         send: "Send",
         fine: "We only receive your answer, the extension version and your browser language. No account, no tracking.",
         privacy: "Privacy policy",
         thanks_title: "Thank you",
         thanks_sub: "Your answer helps make QRSnip better. You can close this tab.",
+        q_camera: "What did you want to scan with the camera? (optional)",
+        q_no_detect: "Which code didn’t it read, and where was it? (optional)",
+        q_how_to_use: "What was unclear? (optional)",
+        q_feature: "Which feature do you need? (optional)",
+        q_alternative: "Which scanner do you use now, and what does it do better? (optional)",
+        q_default: "Anything else you want to tell us? (optional)",
+        sent: "Your comment was sent.",
+        camera_v28: "Camera scanning didn’t work for me",
+        q_camera_v28: "What went wrong with the camera? (optional)",
       },
       hi: {
         title: "QRSnip हटा दिया गया है",
@@ -159,12 +170,21 @@
         alternative: "अब मैं दूसरा स्कैनर इस्तेमाल करता/करती हूँ",
         mistake: "मैंने इसे गलती से इंस्टॉल किया था",
         other: "अन्य…",
-        placeholder: "क्या समस्या हुई? (कृपया निजी जानकारी न लिखें)",
+        placeholder: "यहाँ लिखें (कृपया निजी जानकारी न लिखें)",
         send: "भेजें",
         fine: "हमें केवल आपका जवाब, एक्सटेंशन का वर्शन और ब्राउज़र की भाषा मिलती है। कोई अकाउंट नहीं, कोई ट्रैकिंग नहीं।",
         privacy: "गोपनीयता नीति",
         thanks_title: "धन्यवाद",
         thanks_sub: "आपका जवाब QRSnip को बेहतर बनाने में मदद करता है। आप यह टैब बंद कर सकते हैं।",
+        q_camera: "आप कैमरे से क्या स्कैन करना चाहते थे? (वैकल्पिक)",
+        q_no_detect: "कौन सा कोड नहीं पढ़ा गया और वह कहाँ था? (वैकल्पिक)",
+        q_how_to_use: "क्या समझ नहीं आया? (वैकल्पिक)",
+        q_feature: "आपको कौन सा फ़ीचर चाहिए? (वैकल्पिक)",
+        q_alternative: "अब आप कौन सा स्कैनर इस्तेमाल करते हैं और उसमें क्या बेहतर है? (वैकल्पिक)",
+        q_default: "कुछ और बताना चाहेंगे? (वैकल्पिक)",
+        sent: "आपकी टिप्पणी भेज दी गई।",
+        camera_v28: "कैमरे से स्कैनिंग काम नहीं आई",
+        q_camera_v28: "कैमरे में क्या समस्या हुई? (वैकल्पिक)",
       },
       id: {
         title: "QRSnip telah dihapus",
@@ -177,12 +197,21 @@
         alternative: "Saya beralih ke pemindai lain",
         mistake: "Saya tidak sengaja memasangnya",
         other: "Lainnya…",
-        placeholder: "Apa masalahnya? (jangan sertakan data pribadi)",
+        placeholder: "Tulis di sini (jangan sertakan data pribadi)",
         send: "Kirim",
         fine: "Kami hanya menerima jawaban Anda, versi ekstensi, dan bahasa browser. Tanpa akun, tanpa pelacakan.",
         privacy: "Kebijakan privasi",
         thanks_title: "Terima kasih",
         thanks_sub: "Jawaban Anda membantu QRSnip menjadi lebih baik. Anda dapat menutup tab ini.",
+        q_camera: "Apa yang ingin Anda pindai dengan kamera? (opsional)",
+        q_no_detect: "Kode apa yang tidak terbaca, dan di mana letaknya? (opsional)",
+        q_how_to_use: "Bagian mana yang membingungkan? (opsional)",
+        q_feature: "Fitur apa yang Anda butuhkan? (opsional)",
+        q_alternative: "Pemindai apa yang Anda pakai sekarang, dan apa kelebihannya? (opsional)",
+        q_default: "Ada hal lain yang ingin disampaikan? (opsional)",
+        sent: "Komentar Anda sudah terkirim.",
+        camera_v28: "Pemindaian dengan kamera tidak berhasil",
+        q_camera_v28: "Apa masalahnya dengan kamera? (opsional)",
       },
       es: {
         title: "QRSnip se ha desinstalado",
@@ -195,12 +224,21 @@
         alternative: "Me cambié a otro escáner",
         mistake: "Lo instalé por error",
         other: "Otro…",
-        placeholder: "¿Qué salió mal? (no incluyas datos personales)",
+        placeholder: "Escribe aquí (no incluyas datos personales)",
         send: "Enviar",
         fine: "Solo recibimos tu respuesta, la versión de la extensión y el idioma del navegador. Sin cuenta, sin rastreo.",
         privacy: "Política de privacidad",
         thanks_title: "Gracias",
         thanks_sub: "Tu respuesta ayuda a mejorar QRSnip. Ya puedes cerrar esta pestaña.",
+        q_camera: "¿Qué querías escanear con la cámara? (opcional)",
+        q_no_detect: "¿Qué código no leyó y dónde estaba? (opcional)",
+        q_how_to_use: "¿Qué no quedó claro? (opcional)",
+        q_feature: "¿Qué función necesitas? (opcional)",
+        q_alternative: "¿Qué escáner usas ahora y qué hace mejor? (opcional)",
+        q_default: "¿Quieres contarnos algo más? (opcional)",
+        sent: "Tu comentario se ha enviado.",
+        camera_v28: "El escaneo con la cámara no me funcionó",
+        q_camera_v28: "¿Qué falló con la cámara? (opcional)",
       },
       ru: {
         title: "QRSnip удалён",
@@ -213,12 +251,102 @@
         alternative: "Пользуюсь другим сканером",
         mistake: "Установлено по ошибке",
         other: "Другое…",
-        placeholder: "Что пошло не так? (не указывайте личные данные)",
+        placeholder: "Напишите здесь (не указывайте личные данные)",
         send: "Отправить",
         fine: "Мы получаем только ваш ответ, версию расширения и язык браузера. Без аккаунта и без отслеживания.",
         privacy: "Политика конфиденциальности",
         thanks_title: "Спасибо",
         thanks_sub: "Ваш ответ помогает сделать QRSnip лучше. Эту вкладку можно закрыть.",
+        q_camera: "Что вы хотели сканировать камерой? (необязательно)",
+        q_no_detect: "Какой код не распознался и где он был? (необязательно)",
+        q_how_to_use: "Что было непонятно? (необязательно)",
+        q_feature: "Какой функции вам не хватает? (необязательно)",
+        q_alternative: "Каким сканером вы пользуетесь теперь и чем он лучше? (необязательно)",
+        q_default: "Хотите что-то добавить? (необязательно)",
+        sent: "Ваш комментарий отправлен.",
+        camera_v28: "Сканирование камерой не сработало",
+        q_camera_v28: "Что было не так с камерой? (необязательно)",
+      },
+      zh: {
+        title: "QRSnip 已卸载",
+        sub: "一个简单的问题（可选、匿名）：您为什么卸载它？",
+        camera: "我想用摄像头扫描",
+        no_detect: "无法识别我的二维码或条形码",
+        how_to_use: "我不知道怎么使用",
+        once: "我只需要用一次",
+        feature: "缺少我需要的功能",
+        alternative: "我换了其他扫描工具",
+        mistake: "我是误装的",
+        other: "其他…",
+        placeholder: "请在此填写（请勿包含个人信息）",
+        send: "发送",
+        fine: "我们只会收到您的回答、扩展版本和浏览器语言。无需账号，不做跟踪。",
+        privacy: "隐私政策",
+        thanks_title: "谢谢",
+        thanks_sub: "您的回答能帮助 QRSnip 做得更好。您可以关闭此标签页。",
+        q_camera: "您想用摄像头扫描什么？（可选）",
+        q_no_detect: "哪种码无法识别？它在哪里？（可选）",
+        q_how_to_use: "哪里不清楚？（可选）",
+        q_feature: "您需要什么功能？（可选）",
+        q_alternative: "您现在用哪个扫描工具？它好在哪里？（可选）",
+        q_default: "还有想告诉我们的吗？（可选）",
+        sent: "您的留言已发送。",
+        camera_v28: "摄像头扫描不好用",
+        q_camera_v28: "摄像头扫描出了什么问题？（可选）",
+      },
+      ja: {
+        title: "QRSnip を削除しました",
+        sub: "任意・匿名の質問にひとつだけお答えください。削除した理由は何ですか？",
+        camera: "カメラ / ウェブカメラで読み取りたかった",
+        no_detect: "QRコードやバーコードが認識されなかった",
+        how_to_use: "使い方がわからなかった",
+        once: "一度だけ使えればよかった",
+        feature: "必要な機能がなかった",
+        alternative: "別のスキャナーに乗り換えた",
+        mistake: "間違ってインストールした",
+        other: "その他…",
+        placeholder: "こちらに入力してください（個人情報は書かないでください）",
+        send: "送信",
+        fine: "送られるのは回答、拡張機能のバージョン、ブラウザの言語だけです。アカウントも追跡もありません。",
+        privacy: "プライバシーポリシー",
+        thanks_title: "ありがとうございました",
+        thanks_sub: "ご回答は QRSnip の改善に役立ちます。このタブは閉じてかまいません。",
+        q_camera: "カメラで何を読み取りたかったですか？（任意）",
+        q_no_detect: "読み取れなかったのはどのコードで、どこにありましたか？（任意）",
+        q_how_to_use: "どこがわかりにくかったですか？（任意）",
+        q_feature: "どんな機能が必要ですか？（任意）",
+        q_alternative: "今はどのスキャナーを使っていますか？どこが優れていますか？（任意）",
+        q_default: "ほかに伝えたいことはありますか？（任意）",
+        sent: "コメントを送信しました。",
+        camera_v28: "カメラでの読み取りがうまくいかなかった",
+        q_camera_v28: "カメラでどんな問題がありましたか？（任意）",
+      },
+      vi: {
+        title: "QRSnip đã được gỡ",
+        sub: "Một câu hỏi ngắn, không bắt buộc và ẩn danh: vì sao bạn gỡ tiện ích?",
+        camera: "Tôi muốn quét bằng camera / webcam",
+        no_detect: "Không nhận ra mã QR hoặc mã vạch của tôi",
+        how_to_use: "Tôi không biết cách dùng",
+        once: "Tôi chỉ cần dùng một lần",
+        feature: "Thiếu tính năng tôi cần",
+        alternative: "Tôi đã chuyển sang công cụ quét khác",
+        mistake: "Tôi cài nhầm",
+        other: "Lý do khác…",
+        placeholder: "Nhập tại đây (vui lòng không ghi thông tin cá nhân)",
+        send: "Gửi",
+        fine: "Chúng tôi chỉ nhận câu trả lời, phiên bản tiện ích và ngôn ngữ trình duyệt. Không tài khoản, không theo dõi.",
+        privacy: "Chính sách quyền riêng tư",
+        thanks_title: "Cảm ơn bạn",
+        thanks_sub: "Câu trả lời của bạn giúp QRSnip tốt hơn. Bạn có thể đóng tab này.",
+        q_camera: "Bạn muốn quét gì bằng camera? (không bắt buộc)",
+        q_no_detect: "Mã nào không đọc được và nó ở đâu? (không bắt buộc)",
+        q_how_to_use: "Điều gì chưa rõ? (không bắt buộc)",
+        q_feature: "Bạn cần tính năng nào? (không bắt buộc)",
+        q_alternative: "Hiện bạn dùng công cụ quét nào và nó tốt hơn ở điểm gì? (không bắt buộc)",
+        q_default: "Bạn muốn nói thêm điều gì không? (không bắt buộc)",
+        sent: "Đã gửi nhận xét của bạn.",
+        camera_v28: "Quét bằng camera không hoạt động tốt",
+        q_camera_v28: "Camera gặp vấn đề gì? (không bắt buộc)",
       },
       uz: {
         title: "QRSnip o‘chirildi",
@@ -231,12 +359,21 @@
         alternative: "Boshqa skanerga o‘tdim",
         mistake: "Adashib o‘rnatib qo‘ygandim",
         other: "Boshqa…",
-        placeholder: "Nima noto‘g‘ri bo‘ldi? (shaxsiy ma’lumot yozmang)",
+        placeholder: "Shu yerga yozing (shaxsiy ma’lumot yozmang)",
         send: "Yuborish",
         fine: "Biz faqat javobingizni, kengaytma versiyasini va brauzer tilini olamiz. Akkaunt yo‘q, kuzatuv yo‘q.",
         privacy: "Maxfiylik siyosati",
         thanks_title: "Rahmat",
         thanks_sub: "Javobingiz QRSnip’ni yaxshilashga yordam beradi. Bu tabni yopishingiz mumkin.",
+        q_camera: "Kamera bilan nimani skanerlamoqchi edingiz? (ixtiyoriy)",
+        q_no_detect: "Qaysi kod o‘qilmadi va u qayerda edi? (ixtiyoriy)",
+        q_how_to_use: "Nima tushunarsiz bo‘ldi? (ixtiyoriy)",
+        q_feature: "Sizga qaysi funksiya kerak? (ixtiyoriy)",
+        q_alternative: "Hozir qaysi skanerdan foydalanasiz va u nimasi bilan yaxshiroq? (ixtiyoriy)",
+        q_default: "Yana nimadir aytmoqchimisiz? (ixtiyoriy)",
+        sent: "Izohingiz yuborildi.",
+        camera_v28: "Kamera bilan skanerlash ishlamadi",
+        q_camera_v28: "Kamerada nima muammo bo‘ldi? (ixtiyoriy)",
       },
     };
 
@@ -244,7 +381,13 @@
     const version = (params.get("v") || "").slice(0, 20);
     const browserLang = (params.get("lang") || navigator.language || "en").slice(0, 20);
     const base = browserLang.toLowerCase().split(/[-_]/)[0];
-    const L = STRINGS[base] || STRINGS.en;
+    const L = { ...(STRINGS[base] || STRINGS.en) };
+    // 2.8.0 added camera scanning, so from then on "camera" means it failed them.
+    const [major, minor] = version.split(".").map(Number);
+    if (major > 2 || (major === 2 && minor >= 8)) {
+      L.camera = L.camera_v28;
+      L.q_camera = L.q_camera_v28;
+    }
     document.documentElement.lang = STRINGS[base] ? base : "en";
 
     document.querySelectorAll("[data-t]").forEach((el) => {
@@ -254,18 +397,28 @@
 
     const root = document.getElementById("root");
     const options = document.getElementById("options");
-    const other = document.getElementById("other");
+    const detail = document.getElementById("detail");
+    let chosen = "";
 
-    function submit(reason, detail) {
-      root.classList.add("done");
+    function post(reason, text) {
       if (!FORM.action || !FORM.reason) return;
       const body = new URLSearchParams();
       body.set(FORM.reason, reason);
-      if (FORM.detail && detail) body.set(FORM.detail, detail.slice(0, 500));
+      if (FORM.detail && text) body.set(FORM.detail, text.slice(0, 500));
       if (FORM.version) body.set(FORM.version, version);
       if (FORM.lang) body.set(FORM.lang, browserLang);
       // Google Forms has no CORS headers; the response is opaque but the entry is recorded.
       fetch(FORM.action, { method: "POST", mode: "no-cors", body }).catch(() => {});
+    }
+
+    // The reason is sent on the first click, so it counts even if the tab is
+    // closed right away. A comment arrives as a second row, "<reason>_note".
+    function choose(code) {
+      chosen = code;
+      post(code, "");
+      document.getElementById("question").textContent = L["q_" + code] || L.q_default;
+      root.classList.add("done");
+      detail.focus();
     }
 
     for (const code of REASONS) {
@@ -273,19 +426,19 @@
       b.type = "button";
       b.className = "opt";
       b.textContent = L[code];
-      b.addEventListener("click", () => {
-        if (code === "other") {
-          other.classList.add("on");
-          document.getElementById("detail").focus();
-          return;
-        }
-        submit(code, "");
-      });
+      b.addEventListener("click", () => choose(code));
       options.appendChild(b);
     }
 
     document.getElementById("send").addEventListener("click", () => {
-      submit("other", document.getElementById("detail").value.trim());
+      const text = detail.value.trim();
+      if (!text) {
+        detail.focus();
+        return;
+      }
+      post(chosen + "_note", text);
+      const note = document.getElementById("note");
+      note.textContent = L.sent;
     });
   </script>
 </body>
