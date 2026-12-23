@@ -1,6 +1,6 @@
 # plans.md — QRSnip Desktop (Windows + macOS)
 
-Roadmap for taking QRSnip beyond the browser. Status: **planning**. Owner decisions pending are listed in `HANDOFF.md`.
+Roadmap for taking QRSnip beyond the browser. Status: **Phase 0 spike scaffolded** (Tauri 2 chosen by the owner; see `HANDOFF.md` for the manual checklist). Owner decisions pending are listed in `HANDOFF.md`.
 
 ## 1. Goal
 
@@ -17,7 +17,7 @@ Non-goals for v1: Linux builds, mobile, cloud sync, accounts, browser integratio
 
 ## 2. Proposed approach
 
-### Stack: Tauri 2 (recommended, confirm in Phase 0)
+### Stack: Tauri 2 (chosen; Phase 0 confirms)
 
 | | Tauri 2 | Electron |
 |---|---|---|

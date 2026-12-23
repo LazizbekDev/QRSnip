@@ -16,24 +16,28 @@ Decision (2026-12-23): build **desktop apps for Windows and macOS**, distributed
 - Last commit: `9031139 Release 2.8.0`.
 - Untracked in working tree: two `store-assets/Gemini_Generated_Image_*.jpeg` files (promo experiments; not committed, not needed for desktop).
 - **Repo restructured (2026-12-23, uncommitted):** shared code → `shared/`, extension-only → `extension/`, store listing/assets → `extension/store/`, brand sources → `shared/brand/`. New `scripts/build-extension.mjs` assembles the flat extension; `pack.sh` uses it. Verified: `npm run pack:all` succeeds and the Chrome staging output is byte-identical to the pre-move build (39 files) except one comment line in the regenerated `zxing-decoder.js` (new source path). `npm run check:permissions` passes.
-- **Desktop app: nothing built yet** (`desktop/` does not exist).
+- **Desktop Phase 0 spike scaffolded (Tauri 2, owner chose Tauri on 2026-12-23).** `desktop/` builds and launches on macOS arm64 (Rust 1.100 installed via rustup, minimal profile). It lists monitors, captures one as raw RGBA via `xcap`, decodes it with the shared `decoder.js`, and registers `CommandOrControl+Shift+Q`. **Not yet verified by a human:** the spike is a manual test — see checklist below.
 - GitHub Pages currently serves `index.html` (privacy policy) and `uninstall.html` from `main` / root at `https://lazizbekdev.github.io/QRSnip/`. No download page yet.
 - Open store checklist items from `STORE_LISTING.md`: privacy-policy URL in the Chrome dashboard (old misspelled URL still to be replaced), and the `FORM` block in `uninstall.html` needs Google Form IDs.
 
 ## Next step
 
-0. Review and commit the restructure (suggest a branch, one commit; moves show as renames). Reload the unpacked extension from `dist/staging-chrome` and smoke-test a scan in Chrome. Then continue:
+Run the Phase 0 checks from `plans.md` with `cd desktop && npm run dev` and record results here:
 
-Start **Phase 0 (feasibility spike)** from `plans.md`:
+- [ ] macOS: first capture triggers the Screen Recording prompt; note exactly what happens, whether a restart is needed, and what the app sees if denied (error text from `capture_monitor`).
+- [ ] Open a QR code somewhere (another app), press the hotkey or the button: does it decode? Timings shown on screen (capture+IPC ms, decode ms).
+- [ ] Is native `BarcodeDetector` present in WKWebView / WebView2? (shown in the env panel)
+- [ ] `getUserMedia` present? (env panel) — actual camera test comes next.
+- [ ] Retina / scaled display: does captured width equal monitor width × scale? (env panel lists both)
+- [ ] Multi-monitor: capture index 1.
+- [ ] Windows: repeat everything (not possible from this Mac — needs a Windows machine or a CI job).
+- [ ] Decision: Tauri confirmed or fall back to Electron. Record numbers (installer size via `npm run build`, idle RAM).
 
-1. Create `desktop/` with a minimal Tauri 2 app that (a) captures the primary display, (b) shows it fullscreen, (c) loads the existing `vendor/zxing-decoder.js` + `decoder.js` and decodes a code from the captured image.
-2. Record findings on the open questions below in this file.
-
-Do not start the Phase 1 adapter refactor until the spike confirms the stack.
+After that: Phase 0 overlay prototype (fullscreen borderless window with the frozen capture and drag-select), then Phase 1.
 
 ## Open questions / decisions needed from the owner
 
-1. **Stack:** Tauri 2 (recommended: ~10 MB installers, Rust screen capture, reuses the JS/WASM decoder as-is) vs Electron (all-JS, `desktopCapturer`, ~100 MB+). Spike will confirm Tauri before we commit.
+1. ~~Stack~~ **Decided: Tauri 2** (owner, 2026-12-23). Electron stays the fallback if the spike finds blocking webview issues.
 2. **App name / bundle id:** keep "QRSnip"? Proposed id `io.github.lazizbekdev.qrsnip` (matches the Firefox id style); changing it later breaks auto-update and macOS permission grants.
 3. **Code signing budget:** Apple Developer Program (USD 99/yr) is effectively required for a smooth macOS install. Windows signing options: Azure Trusted Signing (paid, cheap), SignPath Foundation (free for open source — check eligibility; repo has an ISC license), or ship unsigned at first and accept SmartScreen warnings.
 4. **Is the repo public?** SignPath, free GitHub Actions minutes for macOS/Windows runners, and Homebrew/winget submissions all assume public. Remote is `github.com/LazizbekDev/QRSnip`.
@@ -53,4 +57,4 @@ Do not start the Phase 1 adapter refactor until the spike confirms the stack.
 
 ## Session log
 
-- **2026-12-23** — Decided to build Windows/macOS desktop apps (GitHub Pages downloads). Created `CLAUDE.md`, `HANDOFF.md`, `plans.md`. Restructured the repo into `shared/` + `extension/`, added `scripts/build-extension.mjs`, updated `pack.sh`/`package.json`; build output verified unchanged.
+- **2026-12-23** — Branches: `restructure-shared-extension` (repo split) → `desktop-phase0-spike`. Scaffolded `desktop/` (Tauri 2 + xcap + global-shortcut). Decided to build Windows/macOS desktop apps (GitHub Pages downloads). Created `CLAUDE.md`, `HANDOFF.md`, `plans.md`. Restructured the repo into `shared/` + `extension/`, added `scripts/build-extension.mjs`, updated `pack.sh`/`package.json`; build output verified unchanged.

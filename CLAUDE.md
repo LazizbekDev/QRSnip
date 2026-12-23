@@ -34,7 +34,10 @@ QRSnip/
 │   ├── _locales/            #   manifest/store strings (14 languages)
 │   ├── icons/               #   16/48/128 PNG shipped in the zip
 │   └── store/               #   STORE_LISTING.md + assets/ (screenshots, promo) — not shipped
-├── desktop/                 # (planned) Windows + macOS app — see plans.md
+├── desktop/                 # Windows + macOS app (Tauri 2) — Phase 0 spike, see plans.md
+│   ├── web/                 #   desktop-only frontend (spike.html/js); shared files are added at build time
+│   ├── scripts/build-web.mjs#   assembles web/ + shared/ → dist-web/ (git-ignored)
+│   └── src-tauri/           #   Rust: screen capture (xcap), global hotkey
 ├── scripts/                 # build tooling (build-extension, build-decoder, permission check)
 ├── docs/                    # product brief and discovery copy
 ├── index.html, uninstall.html   # GitHub Pages site (privacy policy + uninstall survey)
@@ -61,6 +64,11 @@ npm run pack               # dist/qrsnip-chrome-store.zip
 npm run pack:firefox       # dist/qrsnip-firefox.zip (+ AMO source zip)
 npm run pack:all
 npm run check:permissions  # builds, then audits manifest permissions against the code
+
+# Desktop (needs Rust: https://rustup.rs; run inside desktop/)
+cd desktop && npm install
+npm run dev                # assemble web assets, build and launch the Tauri app
+npm run build              # release bundle (unsigned until Phase 3)
 ```
 
 **Developing the extension:** run `npm run build:extension`, then in `chrome://extensions` (Developer mode) → Load unpacked → select `dist/staging-chrome`. Re-run the build after each change and click reload. (The repo root is no longer loadable directly.)

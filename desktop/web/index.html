@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>QRSnip — Phase 0 spike</title>
+  <link rel="stylesheet" href="spike.css">
+</head>
+<body>
+  <header>
+    <h1>QRSnip desktop — feasibility spike</h1>
+    <p>Hotkey <kbd id="hotkey">Ctrl/Cmd+Shift+Q</kbd> or press the button. Nothing leaves this machine.</p>
+    <button id="capture">Capture &amp; decode primary display</button>
+  </header>
+  <section id="env"></section>
+  <section id="results"></section>
+  <canvas id="shot"></canvas>
+  <script src="vendor/zxing-decoder.js"></script>
+  <script src="decoder.js"></script>
+  <script src="spike.js"></script>
+</body>
+</html>

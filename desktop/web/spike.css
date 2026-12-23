@@ -1,0 +1,7 @@
+body { font: 14px system-ui, sans-serif; margin: 16px; background: #0c1014; color: #e6edf3; }
+h1 { font-size: 18px; margin: 0 0 4px; }
+button { padding: 8px 14px; font-size: 14px; cursor: pointer; }
+kbd { background: #1f2933; padding: 1px 6px; border-radius: 4px; }
+section { margin: 12px 0; white-space: pre-wrap; font-family: ui-monospace, monospace; font-size: 12px; }
+canvas { max-width: 100%; border: 1px solid #2d3a46; }
+.ok { color: #2dd4bf; } .bad { color: #f87171; }
