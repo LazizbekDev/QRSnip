@@ -1,73 +1,132 @@
-/* Camera window: the shared camera scanner as a proper app window, styled like the
- * guide and Settings windows. No screenshot, overlay or dock exists behind it. */
+/* Camera window. The video fills the whole window; the title and hints sit on top of it,
+ * over soft gradients at the top and bottom edges so they stay readable on any footage.
+ * The same file styles the result card that replaces the camera after a scan. */
 
 [data-window="camera"] body {
   margin: 0;
   min-height: 100vh;
   overflow: hidden;
   background: #0d1116;
-  color: #e8edf3;
+  color: #f4f7fa;
   -webkit-font-smoothing: antialiased;
   user-select: none;
   cursor: default;
 }
-/* The same faint glow as the other windows. */
-[data-window="camera"] body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  background: radial-gradient(90% 45% at 50% -8%, rgba(45, 212, 191, 0.11), transparent 70%);
-  pointer-events: none;
-}
 [data-window="camera"] #screenshot-bg,
 [data-window="camera"] #qrs-overlay { display: none !important; }
 
-/* The card is the window content, not a dialog over a dimmed screen. */
+/* ── Live camera ─────────────────────────────────────────────────────────── */
 [data-window="camera"] #qrs-camera {
-  align-items: flex-start;
+  align-items: stretch;
   justify-content: stretch;
-  background: transparent;
+  background: #0d1116;
   z-index: 1;
 }
 [data-window="camera"] .qrs-camera-card {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr auto auto;
   box-sizing: border-box;
   width: 100%;
-  height: auto;
+  height: 100%;
   max-height: none;
-  overflow: visible;
-  padding: 0 28px 26px;
+  overflow: hidden;
   border: 0;
   border-radius: 0;
   background: transparent;
   box-shadow: none;
 }
+/* Without video (camera missing / blocked) the message sits in the middle. */
+[data-window="camera"] .qrs-camera--error .qrs-camera-card { grid-template-rows: auto 1fr auto auto 1fr; }
 
-/* Header: large left-aligned title; the native window buttons replace ×. */
-[data-window="camera"] .qrs-camera-head { justify-content: flex-start; padding: 26px 0 18px; }
-.is-mac[data-window="camera"] .qrs-camera-head { padding-top: 54px; }
+[data-window="camera"] .qrs-camera-view {
+  position: absolute;
+  inset: 0;
+  max-height: none;
+  aspect-ratio: auto;
+  border-radius: 0;
+  background: #05080b;
+  box-shadow: none;
+}
+
+/* Edge gradients: dark at the window edge, clear towards the picture. */
+[data-window="camera"] .qrs-camera-card::before,
+[data-window="camera"] .qrs-camera-card::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+[data-window="camera"] .qrs-camera-card::before {
+  top: 0;
+  height: 36%;
+  background: linear-gradient(180deg, rgba(5, 8, 11, 0.82) 0%, rgba(5, 8, 11, 0.46) 48%, rgba(5, 8, 11, 0) 100%);
+}
+[data-window="camera"] .qrs-camera-card::after {
+  bottom: 0;
+  height: 44%;
+  background: linear-gradient(0deg, rgba(5, 8, 11, 0.9) 0%, rgba(5, 8, 11, 0.55) 46%, rgba(5, 8, 11, 0) 100%);
+}
+[data-window="camera"] .qrs-camera--error .qrs-camera-card::before,
+[data-window="camera"] .qrs-camera--error .qrs-camera-card::after { display: none; }
+
+[data-window="camera"] .qrs-camera-head,
+[data-window="camera"] .qrs-camera-status,
+[data-window="camera"] .qrs-camera-actions { position: relative; z-index: 2; }
+/* Explicit rows: the video and gradients are absolutely positioned and take no cell. */
+[data-window="camera"] .qrs-camera-head { grid-row: 1; }
+[data-window="camera"] .qrs-camera-status { grid-row: 3; }
+[data-window="camera"] .qrs-camera-actions { grid-row: 4; }
+
+[data-window="camera"] .qrs-camera-head { justify-content: flex-start; padding: 24px 30px 0; }
+.is-mac[data-window="camera"] .qrs-camera-head { padding-top: 50px; }
 [data-window="camera"] .qrs-camera-title {
-  font-size: 22px;
+  font-size: 21px;
   font-weight: 650;
-  letter-spacing: -0.018em;
-  line-height: 1.2;
+  letter-spacing: -0.016em;
+  line-height: 1.25;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.55);
 }
 [data-window="camera"] .qrs-camera-close { display: none; }
 
-/* Viewfinder */
-[data-window="camera"] .qrs-camera-view {
-  width: 100%;
-  max-height: none;
-  aspect-ratio: 4 / 3;
-  border-radius: 14px;
-  background: #05080b;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.09), 0 18px 44px rgba(0, 0, 0, 0.5);
+[data-window="camera"] .qrs-camera-status {
+  padding: 0 30px 26px;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.5;
+  color: rgba(244, 247, 250, 0.9);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.6);
 }
-/* Corner marks instead of a full box; the area outside is dimmed to focus on the code. */
+[data-window="camera"] .qrs-camera-actions { padding: 0 30px 8px; }
+[data-window="camera"] .qrs-camera-actions .qrs-btn {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.13);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+[data-window="camera"] .qrs-camera-actions .qrs-btn:hover { background: rgba(255, 255, 255, 0.2); }
+[data-window="camera"] .qrs-camera-actions .qrs-btn--primary {
+  color: #04201b;
+  background: #2dd4bf;
+  border-color: transparent;
+}
+[data-window="camera"] .qrs-camera-actions .qrs-btn--primary:hover { background: #4be0cd; }
+[data-window="camera"] .qrs-camera--error .qrs-camera-status { padding-bottom: 14px; font-size: 14px; max-width: 420px; margin-inline: auto; }
+[data-window="camera"] .qrs-camera--error .qrs-camera-actions { padding-bottom: 0; }
+
+/* Viewfinder: a centred square of corner marks; everything outside it is dimmed. */
 [data-window="camera"] .qrs-camera-frame {
   --mark: #5eead4;
-  --len: 26px;
+  --len: 30px;
   --w: 3px;
-  inset: 14% 25%;
+  inset: auto;
+  top: 50%;
+  left: 50%;
+  width: min(50vh, 50vw);
+  height: min(50vh, 50vw);
+  transform: translate(-50%, -50%);
   border: 0;
   border-radius: 0;
   background:
@@ -80,17 +139,40 @@
     linear-gradient(var(--mark), var(--mark)) bottom right / var(--len) var(--w),
     linear-gradient(var(--mark), var(--mark)) bottom right / var(--w) var(--len);
   background-repeat: no-repeat;
-  box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.32);
+  box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.26);
   transition: opacity 280ms ease;
 }
 [data-window="camera"] .qrs-camera--live .qrs-camera-frame { opacity: 1; }
 
-/* Status and actions */
-[data-window="camera"] .qrs-camera-status {
-  padding: 16px 0 0;
-  font-size: 12.5px;
-  line-height: 1.5;
-  color: #7d8da1;
+/* ── Result card: fills the window, which sizes itself to it (camera-window.js) ── */
+[data-window="camera"] #qrs-modal {
+  display: block;
+  overflow: auto;
+  background: #0d1116;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
-[data-window="camera"] .qrs-camera-actions { padding: 14px 0 0; }
-[data-window="camera"] .qrs-camera--error .qrs-camera-status { font-size: 13.5px; color: #93a3b7; padding-top: 4px; }
+[data-window="camera"] #qrs-modal::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(90% 40% at 50% -8%, rgba(45, 212, 191, 0.1), transparent 70%);
+  pointer-events: none;
+}
+[data-window="camera"] #qrs-modal .qrs-modal-inner,
+[data-window="camera"] #qrs-modal.qrs-modal--visible .qrs-modal-inner {
+  position: relative;
+  width: 100%;
+  max-width: none;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.is-mac[data-window="camera"] .qrs-modal-header { padding-top: 48px; }
+[data-window="camera"] .qrs-modal-header { padding-inline: 26px; }
+[data-window="camera"] .qrs-modal-body { padding-inline: 26px; }
+[data-window="camera"] .qrs-modal-actions { padding-inline: 26px; }

@@ -1,36 +1,47 @@
 // ─── QRSnip desktop · camera window glue ────────────────────────────────────
-// The shared camera scanner builds its own card; this file adapts it to a window:
-// native drag area under the macOS title bar, and a window height that follows the
-// card (the card is taller while the video plays than in an error state).
+// The shared scanner builds the camera card and, after a scan, the result card. This
+// adapts them to a window: a drag area under the macOS title bar, and a window size per
+// state — wide for the picture, narrower and as tall as its content for the result.
 
 (() => {
   const { invoke } = window.__TAURI__.core;
   const IS_MAC = /Mac/i.test(navigator.platform || navigator.userAgent);
-  const MIN_HEIGHT = 340;
-  /** Tall enough for the result card that replaces the camera. */
-  const RESULT_HEIGHT = 640;
+  const CAMERA_SIZE = { width: 720, height: 540 }; // 4:3, like the camera picture
+  const RESULT_WIDTH = 480;
 
   document.documentElement.classList.toggle("is-mac", IS_MAC);
-  const fit = (height) => void invoke("window_fit", { label: "camera", height: Math.ceil(height) });
+  const resize = (width, height) =>
+    void invoke("window_fit", { label: "camera", width, height: Math.ceil(height) });
 
-  function followCard(card) {
-    for (const part of [card.querySelector(".qrs-camera-head"), card.querySelector(".qrs-camera-title")]) {
-      part?.setAttribute("data-tauri-drag-region", "");
+  function markDragArea(root) {
+    for (const part of root.querySelectorAll(".qrs-camera-head, .qrs-camera-title, .qrs-modal-header")) {
+      part.setAttribute("data-tauri-drag-region", "");
     }
-    new ResizeObserver(() => fit(Math.max(card.offsetHeight, MIN_HEIGHT))).observe(card);
   }
 
-  let followed = false;
-  let resultShown = false;
+  let state = null;
+  let resultObserver = null;
+
+  function showCamera(root) {
+    markDragArea(root);
+    resize(CAMERA_SIZE.width, CAMERA_SIZE.height);
+  }
+
+  function showResult(modal) {
+    markDragArea(modal);
+    const card = modal.querySelector(".qrs-modal-inner");
+    resultObserver?.disconnect();
+    resultObserver = new ResizeObserver(() => resize(RESULT_WIDTH, card.offsetHeight));
+    resultObserver.observe(card);
+  }
+
   new MutationObserver(() => {
-    const card = document.querySelector("#qrs-camera .qrs-camera-card");
-    if (card && !followed) {
-      followed = true;
-      followCard(card);
-    }
-    if (!resultShown && document.getElementById("qrs-modal")) {
-      resultShown = true;
-      fit(RESULT_HEIGHT);
-    }
+    const modal = document.getElementById("qrs-modal");
+    const camera = document.getElementById("qrs-camera");
+    const next = modal ? "result" : camera ? "camera" : null;
+    if (next === state) return;
+    state = next;
+    if (next === "result") showResult(modal);
+    if (next === "camera") showCamera(camera);
   }).observe(document.documentElement, { childList: true });
 })();

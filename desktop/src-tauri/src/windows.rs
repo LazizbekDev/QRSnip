@@ -16,9 +16,11 @@ pub struct Spec {
 
 pub const WELCOME: Spec = Spec { label: "welcome", page: "welcome.html", width: 560.0, height: 640.0, transparent_title_bar: true };
 pub const SETTINGS: Spec = Spec { label: "settings", page: "preferences.html", width: 520.0, height: 600.0, transparent_title_bar: true };
-pub const CAMERA: Spec = Spec { label: "camera", page: "camera.html", width: 540.0, height: 620.0, transparent_title_bar: true };
+pub const CAMERA: Spec = Spec { label: "camera", page: "camera.html", width: 720.0, height: 540.0, transparent_title_bar: true };
 const ALL: [&Spec; 3] = [&WELCOME, &SETTINGS, &CAMERA];
 
+const MIN_WIDTH: f64 = 360.0;
+const MAX_WIDTH: f64 = 900.0;
 const MIN_HEIGHT: f64 = 360.0;
 const MAX_HEIGHT: f64 = 820.0;
 
@@ -76,11 +78,20 @@ pub fn any_visible(app: &AppHandle) -> bool {
     ALL.iter().any(|s| app.get_webview_window(s.label).is_some_and(|w| w.is_visible().unwrap_or(false)))
 }
 
-/// A page measures its content and asks for a window of that height.
+/// A page asks for a window of the size its content needs. `width` is optional: most
+/// windows keep their fixed width; the camera window switches between picture and result.
 #[tauri::command]
-pub fn window_fit(app: AppHandle, label: String, height: f64) -> Result<(), String> {
+pub fn window_fit(app: AppHandle, label: String, height: f64, width: Option<f64>) -> Result<(), String> {
     let spec = ALL.iter().find(|s| s.label == label).ok_or("unknown window")?;
     let win = app.get_webview_window(spec.label).ok_or("window not open")?;
-    win.set_size(tauri::LogicalSize::new(spec.width, height.clamp(MIN_HEIGHT, MAX_HEIGHT)))
-        .map_err(|e| e.to_string())
+    let new_width = width.map_or(spec.width, |w| w.clamp(MIN_WIDTH, MAX_WIDTH));
+    let size = tauri::LogicalSize::new(new_width, height.clamp(MIN_HEIGHT, MAX_HEIGHT));
+    let width_changed = win.inner_size().ok().zip(win.scale_factor().ok()).map_or(false, |(inner, scale)| {
+        (inner.width as f64 / scale - new_width).abs() > 1.0
+    });
+    win.set_size(size).map_err(|e| e.to_string())?;
+    if width_changed {
+        let _ = win.center(); // a resize keeps the top-left corner; keep the window on screen
+    }
+    Ok(())
 }
