@@ -2,6 +2,7 @@ mod camera_window;
 mod capture;
 mod hotkey;
 mod overlay;
+mod permission_window;
 mod platform_native;
 mod session;
 mod settings;
@@ -58,6 +59,9 @@ pub fn run() {
             windows::window_fit,
             settings_window::open_settings_window,
             camera_window::close_camera_window,
+            permission_window::permission_close,
+            permission_window::permission_scan_now,
+            permission_window::restart_app,
             welcome::screen_permission_status,
             welcome::request_screen_permission,
             system::autostart_enabled,

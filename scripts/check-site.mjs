@@ -14,8 +14,9 @@ const SITE = "https://lazizbekdev.github.io/QRSnip/";
 const problems = [];
 const bad = (page, msg) => problems.push(`${page}: ${msg}`);
 
-for (const { code, hreflang } of LANGUAGES) {
-  const rel = code === "en" ? "download/index.html" : `download/${code}/index.html`;
+const PAGES = ["", "releases"];
+for (const page of PAGES) for (const { code, hreflang } of LANGUAGES) {
+  const rel = (code === "en" ? "download/" : `download/${code}/`) + (page ? `${page}/` : "") + "index.html";
   const file = join(ROOT, rel);
   if (!existsSync(file)) { bad(rel, "missing"); continue; }
   const html = readFileSync(file, "utf8");
@@ -44,8 +45,8 @@ for (const { code, hreflang } of LANGUAGES) {
 }
 
 const sitemap = readFileSync(join(ROOT, "sitemap.xml"), "utf8");
-for (const { code } of LANGUAGES) {
-  const url = SITE + (code === "en" ? "download/" : `download/${code}/`);
+for (const page of PAGES) for (const { code } of LANGUAGES) {
+  const url = SITE + (code === "en" ? "download/" : `download/${code}/`) + (page ? `${page}/` : "");
   if (!sitemap.includes(`<loc>${url}</loc>`)) bad("sitemap.xml", `missing ${url}`);
 }
 if (!readFileSync(join(ROOT, "robots.txt"), "utf8").includes(`${SITE}sitemap.xml`)) bad("robots.txt", "no sitemap line");
@@ -54,4 +55,4 @@ if (problems.length) {
   console.error(problems.join("\n"));
   process.exit(1);
 }
-console.log(`Site OK — ${LANGUAGES.length} pages checked`);
+console.log(`Site OK — ${LANGUAGES.length * PAGES.length} pages checked`);

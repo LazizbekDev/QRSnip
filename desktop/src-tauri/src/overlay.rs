@@ -67,8 +67,10 @@ fn cover_cursor_monitor(app: &AppHandle) -> Result<(WebviewWindow, Result<xcap::
 }
 
 /// Hide the overlay, capture the monitor under the cursor, and publish it as the session.
+/// Returns the overlay to show, or `None` when macOS has not allowed screen capture: the
+/// user then gets the permission window instead of a full-screen notice.
 /// Blocking (~hundreds of ms): call from a worker thread.
-fn prepare_session(app: &AppHandle, extra_delay_ms: u64) -> Result<WebviewWindow, String> {
+fn prepare_session(app: &AppHandle, extra_delay_ms: u64) -> Result<Option<WebviewWindow>, String> {
     let (win, monitor) = cover_cursor_monitor(app)?;
     // Let the compositor drop our window before the screenshot.
     std::thread::sleep(HIDE_SETTLE + Duration::from_millis(extra_delay_ms));
@@ -80,8 +82,13 @@ fn prepare_session(app: &AppHandle, extra_delay_ms: u64) -> Result<WebviewWindow
         Err(capture::CaptureError::Failed(msg)) => eprintln!("[qrsnip] capture failed: {msg}"),
         Err(capture::CaptureError::PermissionDenied) => eprintln!("[qrsnip] screen recording permission missing"),
     }
+    if matches!(result, Err(capture::CaptureError::PermissionDenied)) {
+        app.state::<Session>().end();
+        crate::permission_window::open(app);
+        return Ok(None);
+    }
     app.state::<Session>().begin(result.map_err(|e| e.hint()));
-    Ok(win)
+    Ok(Some(win))
 }
 
 /// Entry point for the hotkey and for reopening the app.
@@ -94,9 +101,10 @@ pub fn start_scan_after(app: &AppHandle, extra_delay_ms: u64) {
     let app = app.clone();
     std::thread::spawn(move || match prepare_session(&app, extra_delay_ms) {
         // The page reads the new session on load, then asks us to show it (overlay_show).
-        Ok(win) => {
+        Ok(Some(win)) => {
             let _ = win.eval("location.reload()");
         }
+        Ok(None) => {}
         Err(err) => eprintln!("[qrsnip] scan failed: {err}"),
     });
 }

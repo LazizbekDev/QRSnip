@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QRSnip</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="desktop.css">
+  <link rel="stylesheet" href="window.css">
+  <link rel="stylesheet" href="permission.css">
+</head>
+<body class="win">
+  <div class="drag" data-tauri-drag-region></div>
+  <main class="pm" data-fit>
+    <header class="pm-head">
+      <img class="pm-logo" src="logo.png" alt="">
+      <h1 id="title"></h1>
+      <p data-t="welcome_perm_body"></p>
+    </header>
+
+    <!-- Waiting for the switch in System Settings. -->
+    <ol class="pm-steps" id="steps">
+      <li><span class="pm-num" aria-hidden="true"></span><span data-t="perm_step1"></span></li>
+      <li><span class="pm-num" aria-hidden="true"></span><span data-t="perm_step2"></span></li>
+      <li>
+        <span class="pm-num" aria-hidden="true"></span>
+        <span>
+          <span data-t="perm_step3"></span>
+          <button type="button" class="pm-link" id="restart" data-t="perm_restart"></button>
+        </span>
+      </li>
+    </ol>
+
+    <footer class="pm-foot">
+      <button type="button" class="wl-btn pm-btn-later" id="later" data-t="perm_later"></button>
+      <button type="button" class="wl-btn wl-btn--primary" id="primary" data-t="notice_action_screen_settings"></button>
+    </footer>
+  </main>
+  <script src="platform.js"></script>
+  <script src="platform-contract.js"></script>
+  <script src="i18n.js"></script>
+  <script src="settings.js"></script>
+  <script src="ui-kit.js"></script>
+  <script src="permission.js"></script>
+</body>
+</html>

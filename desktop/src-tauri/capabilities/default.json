@@ -6,7 +6,8 @@
     "overlay",
     "welcome",
     "settings",
-    "camera"
+    "camera",
+    "permission"
   ],
   "permissions": [
     "core:default",
