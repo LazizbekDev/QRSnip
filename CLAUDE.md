@@ -37,7 +37,7 @@ QRSnip/
 │   ├── icons/               #   16/48/128 PNG shipped in the zip
 │   └── store/               #   STORE_LISTING.md + assets/ (screenshots, promo) — not shipped
 ├── desktop/                 # Windows + macOS app (Tauri 2), see plans.md
-│   ├── web/                 #   scanner.html + platform.js (QRSnipPlatform), welcome.{html,js} (first-run guide), shortcut-dialog.js
+│   ├── web/                 #   scanner.html + platform.js (QRSnipPlatform), welcome.{html,js} + guide.css (first-run guide), desktop.css, shortcut-dialog.js
 │   ├── scripts/build-web.mjs#   assembles web/ + shared/ → dist-web/ (git-ignored)
 │   └── src-tauri/           #   Rust: capture.rs (xcap), overlay.rs (window), tray.rs (menu bar/tray), hotkey.rs (validate/rebind), welcome.rs (first-run window), settings.rs (hotkey + first-run flag), session.rs, system.rs, platform_native.rs
 ├── scripts/                 # build tooling (build-extension, build-decoder, permission + shared-purity checks)
@@ -76,6 +76,8 @@ npm run build              # release bundle (unsigned until Phase 3)
 ```
 
 **Developing the extension:** run `npm run build:extension`, then in `chrome://extensions` (Developer mode) → Load unpacked → select `dist/staging-chrome`. Re-run the build after each change and click reload. (The repo root is no longer loadable directly.)
+
+**Desktop typography:** `desktop/web/desktop.css` overrides the shared `--qrs-font`/`--qrs-mono` with the platform UI fonts (SF Pro / Segoe UI Variable, system mono) — native look and consistent coverage of all 14 scripts; the extension keeps bundled IBM Plex. Guide window styling is in `desktop/web/guide.css`.
 
 **Desktop caveats:** the desktop dev binary is unbundled, so macOS attributes Screen Recording/Camera permission to the parent app (terminal/VS Code). Hotkey is global — never use ⌘⇧Q (macOS Log Out). Large `blob:` image URLs rendered blank in WKWebView; the platform hands the scanner a data URL instead (see `desktop/web/platform.js`).
 

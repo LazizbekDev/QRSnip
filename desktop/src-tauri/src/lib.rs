@@ -52,6 +52,7 @@ pub fn run() {
             hotkey::hotkey_get,
             hotkey::hotkey_set,
             welcome::welcome_finish,
+            welcome::welcome_fit,
             welcome::screen_permission_status,
             welcome::request_screen_permission,
             system::autostart_enabled,

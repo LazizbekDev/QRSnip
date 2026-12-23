@@ -5,6 +5,9 @@ use crate::{platform_native, settings};
 use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindowBuilder, WindowEvent};
 
 pub const LABEL: &str = "welcome";
+const WIDTH: f64 = 560.0;
+const MIN_HEIGHT: f64 = 380.0;
+const MAX_HEIGHT: f64 = 820.0;
 
 /// Open the guide the first time the app runs.
 pub fn open_if_first_run(app: &AppHandle) -> tauri::Result<()> {
@@ -16,12 +19,15 @@ pub fn open_if_first_run(app: &AppHandle) -> tauri::Result<()> {
     #[cfg(target_os = "macos")]
     let _ = app.set_activation_policy(tauri::ActivationPolicy::Regular);
 
-    let win = WebviewWindowBuilder::new(app, LABEL, WebviewUrl::App("welcome.html".into()))
+    let builder = WebviewWindowBuilder::new(app, LABEL, WebviewUrl::App("welcome.html".into()))
         .title("QRSnip")
-        .inner_size(520.0, 740.0)
+        .inner_size(WIDTH, 640.0)
         .resizable(false)
-        .center()
-        .build()?;
+        .center();
+    // macOS: transparent title bar, the page draws underneath the traffic lights.
+    #[cfg(target_os = "macos")]
+    let builder = builder.title_bar_style(tauri::TitleBarStyle::Overlay).hidden_title(true);
+    let win = builder.build()?;
 
     // Closing the window by any means counts as having seen it.
     let handle = app.clone();
@@ -40,6 +46,14 @@ pub fn open_if_first_run(app: &AppHandle) -> tauri::Result<()> {
 /// Whether the guide is on screen (the overlay must not hide the whole app then).
 pub fn is_open(app: &AppHandle) -> bool {
     app.get_webview_window(LABEL).is_some_and(|w| w.is_visible().unwrap_or(false))
+}
+
+/// The page measures its content and asks for a window of that height.
+#[tauri::command]
+pub fn welcome_fit(app: AppHandle, height: f64) -> Result<(), String> {
+    let win = app.get_webview_window(LABEL).ok_or("guide window missing")?;
+    win.set_size(tauri::LogicalSize::new(WIDTH, height.clamp(MIN_HEIGHT, MAX_HEIGHT)))
+        .map_err(|e| e.to_string())
 }
 
 #[tauri::command]
