@@ -90,12 +90,12 @@ Exit: choose Tauri vs Electron. Write the decision and numbers in `HANDOFF.md`.
 Pages currently serves the repo root (`index.html` privacy policy, `uninstall.html`). The Chrome Web Store links to this URL, so keep it valid.
 
 - [ ] Move the site into `site/` and deploy it with a GitHub Actions Pages workflow (owner must switch Settings → Pages → Source to "GitHub Actions"; keep `/` and `/uninstall.html` URLs identical so the store links don't break).
-- [ ] Add `download.html` (or a new landing at `/` that still links prominently to the privacy policy at a stable path — if `index.html` moves, add a redirect and update the store listing in the same release).
-- [ ] Detect OS from the user agent: primary button for the visitor's OS, plus all-platforms list. Buttons point at the latest GitHub Release assets (resolve `releases/latest` — no server needed).
+- [x] (built as `/download/` + 13 translations, SEO-ready, see HANDOFF) Add `download.html` (or a new landing at `/` that still links prominently to the privacy policy at a stable path — if `index.html` moves, add a redirect and update the store listing in the same release).
+- [x] Detect OS from the user agent: primary button for the visitor's OS, plus all-platforms list. Buttons point at the latest GitHub Release assets (resolve `releases/latest` — no server needed).
 - [ ] Show version, file size, SHA-256, "Apple Silicon / Intel" chooser, install notes (Gatekeeper, SmartScreen, Screen Recording permission).
 - [ ] Short feature list + screenshots/GIF of the desktop snip; link to Chrome/Firefox extension stores.
 - [ ] Update the privacy policy to cover the desktop app (no collection; camera/screen-capture use is local; update check if enabled).
-- [ ] Plain, natural-language copy — no keyword lists (see CLAUDE.md rule 3).
+- [x] Plain, natural-language copy — no keyword lists (see CLAUDE.md rule 3).
 - [ ] Update `uninstall.html` survey and extension welcome/result UI with a "Need to scan outside the browser? Get the desktop app" link (in-extension link only; no tracking params).
 - [ ] Update `extension/store/STORE_LISTING.md` / `docs/PRODUCT.md` to mention the desktop app once it ships (natural wording).
 
