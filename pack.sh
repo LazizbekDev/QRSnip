@@ -189,7 +189,7 @@ if [[ "$TARGET" == "firefox" ]]; then
   # Tracked + new files, minus anything deleted or moved in the working tree.
   git ls-files -z --cached --others --exclude-standard | while IFS= read -r -d '' f; do
     [[ -f "$f" ]] || continue
-    case "$f" in extension/store/*|docs/*|*.md) continue ;; esac
+    case "$f" in extension/store/*|docs/*|download/*|site-src/*|desktop/*|*.md) continue ;; esac
     mkdir -p "$SRC_TMP/$(dirname "$f")"
     cp "$f" "$SRC_TMP/$f"
   done

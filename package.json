@@ -11,7 +11,9 @@
     "pack": "npm run check:shared && npm run build:decoder && bash pack.sh",
     "pack:firefox": "npm run check:shared && npm run build:decoder && bash pack.sh --firefox",
     "pack:all": "npm run check:shared && npm run build:decoder && bash pack.sh --all",
-    "generate:welcome-codes": "node scripts/generate-welcome-codes.mjs"
+    "generate:welcome-codes": "node scripts/generate-welcome-codes.mjs",
+    "build:site": "node scripts/build-site.mjs",
+    "check:site": "node scripts/build-site.mjs && node scripts/check-site.mjs"
   },
   "repository": {
     "type": "git",
