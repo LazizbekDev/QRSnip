@@ -6,6 +6,7 @@ mod session;
 mod settings;
 mod system;
 mod tray;
+mod welcome;
 
 use tauri::Manager;
 use tauri_plugin_autostart::MacosLauncher;
@@ -35,6 +36,7 @@ pub fn run() {
             let hotkey = hotkey::register_initial(app.handle());
             tray::create(app.handle(), &hotkey.accelerator())?;
             app.manage(hotkey);
+            welcome::open_if_first_run(app.handle())?;
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -49,6 +51,9 @@ pub fn run() {
             tray::set_tray_labels,
             hotkey::hotkey_get,
             hotkey::hotkey_set,
+            welcome::welcome_finish,
+            welcome::screen_permission_status,
+            welcome::request_screen_permission,
             system::autostart_enabled,
             system::set_autostart,
         ])

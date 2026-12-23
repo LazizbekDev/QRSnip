@@ -72,7 +72,7 @@ Exit: choose Tauri vs Electron. Write the decision and numbers in `HANDOFF.md`.
 - [ ] Camera scan.
 - [ ] Local history + settings (app data dir; same clear/export behavior as extension).
 - [x] i18n in all 14 languages incl. RTL — same table as the extension, language follows the OS; new `screen_permission` notice translated.
-- [ ] First-run guide: shows hotkey, requests the macOS Screen Recording permission with an explanation, offers a test scan.
+- [x] First-run guide: a normal window with the hotkey, a macOS Screen Recording step (explanation, live status, button that registers the app and opens System Settings, restart hint) and a sample QR to scan with the hotkey. *Verified by screenshot on macOS in Uzbek (permission already granted there); the not-granted state, the button and Windows are untested.*
 - [ ] Friendly failure states (permission denied, protected content/DRM window renders black, no code found).
 
 ### Phase 3 — Packaging, signing, CI (≈1 week, overlaps Phase 2)

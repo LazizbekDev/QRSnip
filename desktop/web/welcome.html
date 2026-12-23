@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QRSnip</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="welcome.css">
+  <link rel="stylesheet" href="desktop.css">
+</head>
+<body>
+  <main>
+    <h1 data-t="welcome_title"></h1>
+    <p class="muted" data-t="welcome_intro"></p>
+    <div class="box" id="where"></div>
+
+    <!-- macOS only: QRSnip cannot see the screen until the user allows it. -->
+    <div class="box" id="perm" hidden>
+      <p class="perm-title" data-t="welcome_perm_title"></p>
+      <p class="muted" data-t="welcome_perm_body"></p>
+      <button type="button" class="qrs-btn qrs-btn--primary" id="perm-btn" data-t="notice_action_screen_settings"></button>
+      <p class="perm-ok" id="perm-ok" data-t="welcome_perm_ok" hidden></p>
+      <p class="muted perm-restart" id="perm-restart" data-t="welcome_perm_restart" hidden></p>
+    </div>
+
+    <div class="box" id="try-box">
+      <p id="try"></p>
+      <img id="demo" src="welcome-demo.png" alt="">
+    </div>
+    <p class="muted box" data-t="welcome_more"></p>
+    <button type="button" class="qrs-btn qrs-btn--primary welcome-done" id="done" data-t="welcome_done"></button>
+  </main>
+  <script src="platform.js"></script>
+  <script src="platform-contract.js"></script>
+  <script src="i18n.js"></script>
+  <script src="settings.js"></script>
+  <script src="welcome.js"></script>
+</body>
+</html>

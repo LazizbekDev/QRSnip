@@ -141,7 +141,9 @@ pub fn overlay_close(app: AppHandle, win: WebviewWindow, session: tauri::State<S
     let _ = win.hide();
     // Hand focus back to the app the user was in.
     #[cfg(target_os = "macos")]
-    let _ = app.hide();
+    if !crate::welcome::is_open(&app) {
+        let _ = app.hide();
+    }
     #[cfg(not(target_os = "macos"))]
     let _ = app;
 }

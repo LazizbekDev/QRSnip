@@ -3,7 +3,8 @@
   "identifier": "default",
   "description": "Scanner overlay: core APIs only. Our own commands are not plugin-scoped.",
   "windows": [
-    "overlay"
+    "overlay",
+    "welcome"
   ],
   "permissions": [
     "core:default"

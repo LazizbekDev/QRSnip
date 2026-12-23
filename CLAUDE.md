@@ -25,21 +25,21 @@ QRSnip/
 ├── shared/                  # platform-independent — used by extension AND desktop
 │   ├── platform/            #   contract.js — the interface every host implements (QRSnipPlatform)
 │   ├── core/                #   decoder.js  payload.js  linkcheck.js  i18n.js
-│   ├── ui/                  #   cropper.js  camera.js  history.js  settings.js  styles.css
+│   ├── ui/                  #   cropper.js  camera.js  history.js  settings.js  styles.css  welcome.css  welcome-demo.png
 │   ├── fonts/               #   IBM Plex (bundled, no web-font requests)
 │   ├── vendor/              #   GENERATED + committed: zxing-decoder.js, zxing_reader.wasm
 │   ├── vendor-src/          #   zxing-entry.js — esbuild entry for the vendor bundle
 │   └── brand/               #   logo sources (svg/png) for icons and store art
 ├── extension/               # browser extension only (Chrome + Firefox, MV3)
-│   ├── manifest.json  background.js  cropper.html  welcome.{html,js}  welcome-demo.png
+│   ├── manifest.json  background.js  cropper.html  welcome.{html,js}
 │   ├── platform.js          #   QRSnipPlatform for browsers (the only shared-facing chrome.* user)
 │   ├── _locales/            #   manifest/store strings (14 languages)
 │   ├── icons/               #   16/48/128 PNG shipped in the zip
 │   └── store/               #   STORE_LISTING.md + assets/ (screenshots, promo) — not shipped
 ├── desktop/                 # Windows + macOS app (Tauri 2), see plans.md
-│   ├── web/                 #   scanner.html + platform.js (QRSnipPlatform for the desktop)
+│   ├── web/                 #   scanner.html + platform.js (QRSnipPlatform), welcome.{html,js} (first-run guide), shortcut-dialog.js
 │   ├── scripts/build-web.mjs#   assembles web/ + shared/ → dist-web/ (git-ignored)
-│   └── src-tauri/           #   Rust: capture.rs (xcap), overlay.rs (window), tray.rs (menu bar/tray), hotkey.rs (validate/rebind), settings.rs (hotkey file), session.rs, system.rs, platform_native.rs
+│   └── src-tauri/           #   Rust: capture.rs (xcap), overlay.rs (window), tray.rs (menu bar/tray), hotkey.rs (validate/rebind), welcome.rs (first-run window), settings.rs (hotkey + first-run flag), session.rs, system.rs, platform_native.rs
 ├── scripts/                 # build tooling (build-extension, build-decoder, permission + shared-purity checks)
 ├── docs/                    # product brief and discovery copy
 ├── index.html, uninstall.html   # GitHub Pages site (privacy policy + uninstall survey)
@@ -53,7 +53,7 @@ How the pieces fit:
 - **The extension zip is flat** (stores need `manifest.json` at the root and the HTML pages load scripts by bare filename). `scripts/build-extension.mjs` assembles `extension/` + `shared/` into `dist/staging-<target>/` using the `LAYOUT` table at the top of the script. Source HTML such as `extension/cropper.html` therefore refers to `decoder.js`, `styles.css`, … which only resolve in the assembled output. **Edit sources in `shared/` or `extension/`, never in `dist/`.**
 - **To add a runtime file:** put it in the right folder, add a row to `LAYOUT` in `scripts/build-extension.mjs`, and add its flat name to `RUNTIME_FILES` in `pack.sh` (that list is an independent allowlist; the pack fails if the two disagree).
 - **`shared/` never talks to a host directly.** Storage, the screenshot session, closing the scanner, retry, opening links, saving files, language, asset URLs and the shortcut all go through `window.QRSnipPlatform` (contract in `shared/platform/contract.js`, which also validates the implementation at startup). Each platform ships its own `platform.js` loaded **before** any shared script: `extension/platform.js` (chrome.*) and `desktop/web/platform.js` (Tauri commands). To need something new from the host, add it to the contract and to **every** implementation. `npm run check:shared` (run automatically by `npm run pack`) fails if `chrome.*`, `browser.*` or Tauri APIs appear under `shared/`.
-- **Desktop flow:** the app is a menu-bar/tray app (macOS: no Dock icon; quit from the tray menu; menu labels are set by the page via `set_tray_labels`, so they follow the in-app language). Hotkey (default Alt+Q / ⌥Q, rebindable in Settings → stored in the app config dir `settings.json`; `hotkey.rs` refuses combos that would hijack everyday keys) or tray "Scan screen". Tray "Settings…" opens the same overlay with no capture and the shared Settings panel (language, auto-scan, launch at login, shortcut) → Rust captures the monitor under the cursor → one borderless always-on-top overlay window (`overlay.rs`) covers exactly that monitor and loads `scanner.html` → the shared scanner UI runs on the frozen screenshot, identical to the extension. Rust keeps the screenshot in `session.rs` until the overlay closes. macOS lacking Screen Recording permission produces the `screen_permission` notice (translated in all 14 languages in `i18n.js`).
+- **Desktop flow:** the app is a menu-bar/tray app (macOS: no Dock icon; quit from the tray menu; menu labels are set by the page via `set_tray_labels`, so they follow the in-app language). Hotkey (default Alt+Q / ⌥Q, rebindable in Settings → stored in the app config dir `settings.json`; `hotkey.rs` refuses combos that would hijack everyday keys) or tray "Scan screen". Tray "Settings…" opens the same overlay with no capture and the shared Settings panel (language, auto-scan, launch at login, shortcut) → Rust captures the monitor under the cursor → one borderless always-on-top overlay window (`overlay.rs`) covers exactly that monitor and loads `scanner.html` → the shared scanner UI runs on the frozen screenshot, identical to the extension. Rust keeps the screenshot in `session.rs` until the overlay closes. **First run:** `welcome.rs` opens a normal window (guide + sample QR + macOS Screen Recording step with live permission status); the user presses the hotkey while it is open and scans the sample. The flag lives in `settings.json` (`welcome_done`); to see the guide again delete `~/Library/Application Support/io.github.lazizbekdev.qrsnip/settings.json`. While the guide is open the macOS app is a regular app (Dock icon) so the window can come to the front; it returns to menu-bar-only when closed. macOS lacking Screen Recording permission produces the `screen_permission` notice (translated in all 14 languages in `i18n.js`).
 - **GitHub Pages** serves the repo root, so `index.html` (privacy policy, linked from the Chrome Web Store) and `uninstall.html` must stay at the root until the site moves to a deployed `site/` folder (Phase 4). `index.html` is also bundled into the extension zip (historical; nothing links to it).
 - Generated, committed on purpose: `shared/vendor/*` so store packs work without a rebuild. Regenerate with `npm run build:decoder`.
 
