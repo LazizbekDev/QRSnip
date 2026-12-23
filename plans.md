@@ -66,7 +66,6 @@ Exit: choose Tauri vs Electron. Write the decision and numbers in `HANDOFF.md`.
 - [ ] Multi-monitor and multi-DPI correctness.
 - [x] Auto-scan highlighting all codes on the captured screen (shared UI, confirmed on macOS); [ ] click-through to the result untested.
 - [x] Result view with full payload actions reuses `payload.js`/`linkcheck.js` (links go through `open_external`, files through a native save dialog) — untested end to end.
-- [ ] (original item) Result view with full payload actions. "Open link" uses the system default browser via the opener plugin, after the safety check.
 - [ ] Open/drop/paste image and PDF-derived images; clipboard-image scan (paste a screenshot).
 - [ ] Camera scan.
 - [ ] Local history + settings (app data dir; same clear/export behavior as extension).
