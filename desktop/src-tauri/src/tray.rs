@@ -44,7 +44,9 @@ pub fn create(app: &AppHandle, hotkey: &str) -> tauri::Result<()> {
     let builder = builder.icon_templated(Image::from_bytes(include_bytes!("../icons/tray-template.png"))?);
     #[cfg(not(target_os = "macos"))]
     let builder = {
-        let icon: Image<'static> = app.default_window_icon().cloned().ok_or(tauri::Error::WindowNotFound)?;
+        // An owned copy, because the tray outlives this function.
+        let icon: Image<'static> =
+            app.default_window_icon().cloned().map(Image::to_owned).ok_or(tauri::Error::WindowNotFound)?;
         builder
             .icon(icon)
             // Windows convention: left click acts, right click opens the menu.

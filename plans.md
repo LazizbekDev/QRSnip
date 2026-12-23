@@ -77,8 +77,8 @@ Exit: choose Tauri vs Electron. Write the decision and numbers in `HANDOFF.md`.
 
 ### Phase 3 — Packaging, signing, CI (≈1 week, overlaps Phase 2)
 
-- [ ] GitHub Actions matrix (`windows-latest`, `macos-latest`) building on tag `desktop-vX.Y.Z`, uploading to a GitHub Release (draft until verified).
-- [ ] Artifacts: Windows `.msi` or NSIS `.exe` (x64; add ARM64 later), macOS universal `.dmg` (Apple Silicon + Intel).
+- [x] (written, never run) GitHub Actions matrix (`windows-latest`, `macos-latest`) building on tag `desktop-vX.Y.Z`, uploading to a GitHub Release (draft until verified).
+- [x] macOS arm64 `.app`/`.dmg` built locally; universal + Windows NSIS `.exe` come from CI. [ ] ARM64 Windows later.
 - [ ] macOS: Developer ID signing + notarization (hardened runtime, entitlements for camera). Secrets in Actions only.
 - [ ] Windows: code signing (Azure Trusted Signing or SignPath; decision in `HANDOFF.md`). Until signed, document the SmartScreen "More info → Run anyway" step on the download page.
 - [ ] Publish SHA-256 checksums with each release.

@@ -1,7 +1,7 @@
 //! The app's regular windows (first-run guide, Settings): ordinary, decorated
 //! windows, as opposed to the full-screen scanner overlay in overlay.rs.
 
-use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent};
+use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 
 /// One regular window: its label, the page it shows and its (fixed) width in points.
 pub struct Spec {
@@ -11,6 +11,7 @@ pub struct Spec {
     /// Initial height; pages then ask for the height of their content (`window_fit`).
     pub height: f64,
     /// macOS: draw the page under a transparent title bar (pages that have their own header can opt out).
+    #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
     pub transparent_title_bar: bool,
 }
 
@@ -59,7 +60,7 @@ pub fn open(app: &AppHandle, spec: &'static Spec) -> tauri::Result<(WebviewWindo
         let handle = app.clone();
         win.on_window_event(move |event| {
             // Back to menu-bar-only once the last regular window is gone.
-            if matches!(event, WindowEvent::Destroyed) && !other_open(&handle, spec.label) {
+            if matches!(event, tauri::WindowEvent::Destroyed) && !other_open(&handle, spec.label) {
                 let _ = handle.set_activation_policy(tauri::ActivationPolicy::Accessory);
             }
         });
@@ -74,6 +75,7 @@ fn other_open(app: &AppHandle, closing: &str) -> bool {
 }
 
 /// Whether one of these windows is on screen (the overlay must not hide the whole app then).
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 pub fn any_visible(app: &AppHandle) -> bool {
     ALL.iter().any(|s| app.get_webview_window(s.label).is_some_and(|w| w.is_visible().unwrap_or(false)))
 }

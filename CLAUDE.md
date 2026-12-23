@@ -29,7 +29,7 @@ QRSnip/
 │   ├── fonts/               #   IBM Plex (bundled, no web-font requests)
 │   ├── vendor/              #   GENERATED + committed: zxing-decoder.js, zxing_reader.wasm
 │   ├── vendor-src/          #   zxing-entry.js — esbuild entry for the vendor bundle
-│   └── brand/               #   logo sources (svg/png) for icons and store art
+│   └── brand/               #   logo sources for icons and store art; app-icon-{mac,win}.svg are the desktop app icons
 ├── extension/               # browser extension only (Chrome + Firefox, MV3)
 │   ├── manifest.json  background.js  cropper.html  welcome.{html,js}
 │   ├── platform.js          #   QRSnipPlatform for browsers (the only shared-facing chrome.* user)
@@ -73,7 +73,15 @@ npm run generate:welcome-codes  # re-render the per-language sample QR PNGs (sha
 # Desktop (needs Rust: https://rustup.rs; run inside desktop/)
 cd desktop && npm install
 npm run dev                # assemble web assets, build and launch the Tauri app (lives in the menu bar / tray; scan with Alt+Q or the tray menu)
-npm run build              # release bundle (unsigned until Phase 3)
+npm run build              # release bundle for THIS OS: macOS .app + .dmg (src-tauri/target/release/bundle/), Windows .exe installer
+npm run icons              # regenerate src-tauri/icons from shared/brand/app-icon-{mac,win}.svg
+cargo test --lib           # (in desktop/src-tauri) hotkey validation tests
+
+# Windows installers can only be built on Windows: push a tag `desktop-vX.Y.Z` (or run the
+# "Desktop release" workflow) and .github/workflows/desktop-release.yml builds macOS (universal)
+# + Windows into a draft GitHub Release. To compile-check the Windows code from a Mac:
+#   rustup target add x86_64-pc-windows-msvc && cargo check --target x86_64-pc-windows-msvc
+#   (needs an `llvm-rc` on PATH; a no-op stub is enough for `check`)
 ```
 
 **Developing the extension:** run `npm run build:extension`, then in `chrome://extensions` (Developer mode) → Load unpacked → select `dist/staging-chrome`. Re-run the build after each change and click reload. (The repo root is no longer loadable directly.)
