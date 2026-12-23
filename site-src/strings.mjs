@@ -3,6 +3,8 @@
 // Wording is natural prose on purpose: search engines (and store reviewers) penalise keyword lists.
 // {key} / {v} are placeholders. Brand names and key names (Alt+Q, ⌥Q) stay untranslated.
 
+import { RELEASE_STRINGS } from "./strings-releases.mjs";
+
 export const LANGUAGES = [
   { code: "en", hreflang: "en", name: "English", locale: "en_US", dir: "ltr" },
   { code: "ja", hreflang: "ja", name: "日本語", locale: "ja_JP", dir: "ltr" },
@@ -554,3 +556,6 @@ export const STRINGS = {
     menu: "Menu", navFeatures: "Tính năng", navHow: "Cách hoạt động", navInstall: "Cài đặt", navFaq: "Hỏi đáp", navDownload: "Tải xuống", recommended: "Khuyên dùng cho hệ thống của bạn", alsoFor: "Cũng có cho {os}", ctaTitle: "Quét mọi thứ trên màn hình", ctaSub: "Miễn phí, mã nguồn mở. Không tài khoản, không tải gì lên.", shotAlt1: "QRSnip làm nổi bật mã QR trong hóa đơn PDF trên màn hình nền", shotAlt2: "Thẻ kết quả của QRSnip kèm kiểm tra an toàn liên kết", shotAlt3: "Cửa sổ cài đặt của QRSnip",
   },
 };
+
+// Releases page text lives in its own file; merge it so the build validates one table.
+for (const code of Object.keys(STRINGS)) Object.assign(STRINGS[code], RELEASE_STRINGS[code]);

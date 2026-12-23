@@ -14,14 +14,14 @@
  * Web Store, so it stays where it is.
  */
 import { copyFileSync, mkdirSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join, posix, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { LANGUAGES, STRINGS } from "../site-src/strings.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = "https://lazizbekdev.github.io/QRSnip/";
 const REPO = "https://github.com/LazizbekDev/QRSnip";
-const RELEASES = `${REPO}/releases`;
+const GITHUB_RELEASES = `${REPO}/releases`;
 const AUTHOR = { name: "Lazizbek", alternateName: ["Laziz", "LazizbekDev"], url: "https://github.com/LazizbekDev" };
 const CHROME_STORE = "https://chromewebstore.google.com/detail/pjecadbnlcipeofmeammkpchfgeagmmg";
 const FIREFOX_STORE = "https://addons.mozilla.org/firefox/addon/qrsnip-qr-code-barcode-scanner/";
@@ -29,13 +29,12 @@ const COFFEE = "https://www.buymeacoffee.com/lazizcore";
 const BUILD_DATE = new Date().toISOString().slice(0, 10);
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-const pagePath = (code) => (code === "en" ? "download/" : `download/${code}/`);
-const pageUrl = (code) => SITE + pagePath(code);
-/** Relative link from one language page to another (works on Pages and when opened from disk). */
-const link = (from, to) => {
-  const up = from === "en" ? "" : "../";
-  return to === "en" ? up || "./" : `${up}${to}/`;
-};
+// Pages: "" = the download page, "releases" = the Releases page (download/releases/).
+const pagePath = (code, page = "") => (code === "en" ? "download/" : `download/${code}/`) + (page ? `${page}/` : "");
+const pageUrl = (code, page = "") => SITE + pagePath(code, page);
+/** Relative link between two pages (works on Pages and when opened from disk). */
+const rel = (fromCode, fromPage, toCode, toPage = "") => (posix.relative(pagePath(fromCode, fromPage), pagePath(toCode, toPage)) || ".") + "/";
+const relTo = (fromCode, fromPage, dir) => posix.relative(pagePath(fromCode, fromPage), dir) + "/";
 
 // ── Inline icons (24×24) ──────────────────────────────────────────────────────
 const icon = (body) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
@@ -64,8 +63,8 @@ function jsonLd(lang, s) {
     applicationCategory: "UtilitiesApplication",
     operatingSystem: "Windows 10, Windows 11, macOS 12 or later",
     softwareVersion: "0.1.0",
-    downloadUrl: RELEASES,
-    installUrl: RELEASES,
+    downloadUrl: pageUrl(lang.code, "releases"),
+    installUrl: pageUrl(lang.code, "releases"),
     license: "https://opensource.org/license/isc-license-txt",
     isAccessibleForFree: true,
     offers: { "@type": "Offer", price: "0", priceCurrency: "USD", availability: "https://schema.org/InStock" },
@@ -97,21 +96,36 @@ function jsonLd(lang, s) {
   return [app, faq, crumbs].map((d) => `<script type="application/ld+json">${JSON.stringify(d)}</script>`).join("\n");
 }
 
-function renderPage(lang) {
+function releasesLd(lang, s) {
+  const crumbs = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "QRSnip", item: SITE },
+      { "@type": "ListItem", position: 2, name: STRINGS[lang.code].h1, item: pageUrl(lang.code) },
+      { "@type": "ListItem", position: 3, name: s.relH1, item: pageUrl(lang.code, "releases") },
+    ],
+  };
+  return `<script type="application/ld+json">${JSON.stringify(crumbs)}</script>`;
+}
+
+function renderPage(lang, page = "") {
   const s = STRINGS[lang.code];
   const code = lang.code;
-  const assets = code === "en" ? "assets/" : "../assets/";
-  const url = pageUrl(code);
+  const isRel = page === "releases";
+  const assets = relTo(code, page, "download/assets");
+  const url = pageUrl(code, page);
   const og = `${SITE}download/assets/og-image.png`;
-  const home = link(code, code);
+  const home = rel(code, page, code);
+  const relHref = rel(code, page, code, "releases");
 
-  const alternates = LANGUAGES.map((l) => `<link rel="alternate" hreflang="${l.hreflang}" href="${pageUrl(l.code)}">`).join("\n");
+  const alternates = LANGUAGES.map((l) => `<link rel="alternate" hreflang="${l.hreflang}" href="${pageUrl(l.code, page)}">`).join("\n");
   const ogAlt = LANGUAGES.filter((l) => l.code !== code).map((l) => `<meta property="og:locale:alternate" content="${l.locale}">`).join("\n");
-  const langItems = LANGUAGES.map((l) => `<li><a href="${link(code, l.code)}" hreflang="${l.hreflang}" lang="${l.hreflang}"${l.code === code ? ' aria-current="true"' : ""}>${esc(l.name)}</a></li>`).join("");
-  const footLangs = LANGUAGES.map((l) => `<li><a href="${link(code, l.code)}" hreflang="${l.hreflang}" lang="${l.hreflang}">${esc(l.name)}</a></li>`).join("");
+  const langItems = LANGUAGES.map((l) => `<li><a href="${rel(code, page, l.code, page)}" hreflang="${l.hreflang}" lang="${l.hreflang}"${l.code === code ? ' aria-current="true"' : ""}>${esc(l.name)}</a></li>`).join("");
+  const footLangs = LANGUAGES.map((l) => `<li><a href="${rel(code, page, l.code, page)}" hreflang="${l.hreflang}" lang="${l.hreflang}">${esc(l.name)}</a></li>`).join("");
 
   const nav = [["features", "navFeatures"], ["how", "navHow"], ["install", "navInstall"], ["faq", "navFaq"]];
-  const navLinks = nav.map(([id, key]) => `<a href="#${id}">${esc(s[key])}</a>`).join("");
+  const navLinks = nav.map(([id, key]) => `<a href="${isRel ? home : ""}#${id}">${esc(s[key])}</a>`).join("");
   const trust = [1, 2, 3, 4, 5].map((n) => `<li>${esc(s[`trust${n}`])}</li>`).join("");
   const steps = [1, 2, 3].map((n) => `<li><h3>${esc(s[`how${n}T`])}</h3><p>${esc(s[`how${n}D`])}</p></li>`).join("");
   const faq = [1, 2, 3, 4, 5, 6, 7].map((n) => `<details><summary>${esc(s[`q${n}`])}</summary><p>${esc(s[`a${n}`])}</p></details>`).join("");
@@ -125,21 +139,25 @@ function renderPage(lang) {
           <p class="rec">${ICON.check}<span>${esc(s.recommended)}</span></p>
           <div class="dl-row">
             <div class="dl-item dl-mac">
-              <a class="btn btn--lg" href="${RELEASES}" data-dl="mac">${ICON.apple}<span>${esc(s.dlMac)}</span></a>
+              <a class="btn btn--lg" href="${relHref}" data-dl="mac">${ICON.apple}<span>${esc(s.dlMac)}</span></a>
               <small data-size="mac">${esc(s.dlMacNote)}</small>
             </div>
             <div class="dl-item dl-win">
-              <a class="btn btn--lg" href="${RELEASES}" data-dl="win">${ICON.windows}<span>${esc(s.dlWin)}</span></a>
+              <a class="btn btn--lg" href="${relHref}" data-dl="win">${ICON.windows}<span>${esc(s.dlWin)}</span></a>
               <small data-size="win">${esc(s.dlWinNote)}</small>
             </div>
           </div>
-          <p class="alt alt-win"><a href="${RELEASES}" data-dl="win">${alsoFor("Windows")}${ICON.arrow}</a></p>
-          <p class="alt alt-mac"><a href="${RELEASES}" data-dl="mac">${alsoFor("macOS")}${ICON.arrow}</a></p>
+          <p class="alt alt-win"><a href="${relHref}" data-dl="win">${alsoFor("Windows")}${ICON.arrow}</a></p>
+          <p class="alt alt-mac"><a href="${relHref}" data-dl="mac">${alsoFor("macOS")}${ICON.arrow}</a></p>
           <div class="dl-foot">
             <p class="soon" data-soon>${esc(s.dlSoon)}</p>
-            <p class="meta"><span data-version="${esc(s.dlVersion)}" hidden></span><a href="${RELEASES}">${esc(s.dlAll)}</a></p>
+            <p class="meta"><span data-version="${esc(s.dlVersion)}" hidden></span><a href="${relHref}">${esc(s.dlAll)}</a></p>
           </div>
         </div>`;
+
+  const title = isRel ? s.relMetaTitle : s.metaTitle;
+  const desc = isRel ? s.relMetaDesc : s.metaDesc;
+  const heading = isRel ? s.relH1 : s.h1;
 
   const showcase = (n, flip, shot, alt, w, h, points) => `
       <div class="showcase${flip ? " showcase--flip" : ""}">
@@ -150,63 +168,7 @@ function renderPage(lang) {
         <figure class="showcase-shot"><img src="${assets}screens/${shot}" width="${w}" height="${h}" alt="${esc(alt)}" loading="lazy" decoding="async"></figure>
       </div>`;
 
-  return `<!doctype html>
-<html lang="${lang.hreflang}" dir="${lang.dir}">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(s.metaTitle)}</title>
-<meta name="description" content="${esc(s.metaDesc)}">
-<meta name="author" content="${AUTHOR.name}">
-<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
-<meta name="theme-color" content="#fbfaf8">
-<link rel="canonical" href="${url}">
-${alternates}
-<link rel="alternate" hreflang="x-default" href="${pageUrl("en")}">
-<link rel="icon" type="image/png" sizes="32x32" href="${assets}favicon-32.png">
-<link rel="apple-touch-icon" href="${assets}apple-touch-icon.png">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="QRSnip">
-<meta property="og:title" content="${esc(s.metaTitle)}">
-<meta property="og:description" content="${esc(s.metaDesc)}">
-<meta property="og:url" content="${url}">
-<meta property="og:image" content="${og}">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="${esc(s.h1)}">
-<meta property="og:locale" content="${lang.locale}">
-${ogAlt}
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="${esc(s.metaTitle)}">
-<meta name="twitter:description" content="${esc(s.metaDesc)}">
-<meta name="twitter:image" content="${og}">
-${jsonLd(lang, s)}
-<link rel="preload" as="image" href="${assets}screens/scan.jpg" fetchpriority="high">
-<link rel="stylesheet" href="${assets}site.css">
-</head>
-<body>
-<a class="skip" href="#main">${esc(s.skip)}</a>
-
-<header class="top">
-  <div class="wrap bar">
-    <a class="brand" href="${home}"><img src="${assets}icon-256.png" width="28" height="28" alt=""><span>QRSnip</span></a>
-    <nav class="nav" aria-label="QRSnip">${navLinks}</nav>
-    <div class="bar-end">
-      <details class="lang">
-        <summary aria-label="${esc(s.langLabel)}">${ICON.globe}<span>${esc(lang.name)}</span>${ICON.chevron}</summary>
-        <ul>${langItems}</ul>
-      </details>
-      <a class="icon-link" href="${REPO}" rel="noopener" aria-label="GitHub">${ICON.github}</a>
-      <a class="btn btn--sm" href="#download" data-dl-auto>${esc(s.navDownload)}</a>
-      <details class="menu">
-        <summary aria-label="${esc(s.menu)}">${ICON.menu}</summary>
-        <nav aria-label="QRSnip">${navLinks}</nav>
-      </details>
-    </div>
-  </div>
-</header>
-
-<main id="main">
+  const homeMain = `<main id="main">
   <section class="hero">
     <div class="wrap">
       <p class="eyebrow">${esc(s.eyebrow)}</p>
@@ -266,7 +228,91 @@ ${jsonLd(lang, s)}
       </div>
     </div>
   </section>
-</main>
+</main>`;
+
+  const icons = `<template data-icon="mac">${ICON.apple}</template><template data-icon="win">${ICON.windows}</template>`;
+  const i18n = {
+    latest: s.relLatest, older: s.relOlder, notes: s.relNotes, pre: s.relPre, empty: s.relEmpty, error: s.relError,
+    github: s.relGithub, noFile: s.relNoFile, version: s.dlVersion, mac: s.macT, win: s.winT, download: s.navDownload,
+    macNote: s.dlMacNote, winNote: s.dlWinNote, githubUrl: GITHUB_RELEASES, locale: lang.hreflang,
+  };
+  const releasesMain = `<main id="main">
+  <section class="rel-hero">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="breadcrumb"><a href="${home}">QRSnip</a><span aria-hidden="true">/</span><span>${esc(s.navDownload)}</span></nav>
+      <h1>${esc(s.relH1)}</h1>
+      <p class="lead">${esc(s.relSub)}</p>
+      <p class="rel-links"><a href="${home}#install">${esc(s.relInstall)}${ICON.arrow}</a></p>
+    </div>
+  </section>
+  <section class="rel-list" id="latest">
+    <div class="wrap">
+      <div data-releases data-i18n="${esc(JSON.stringify(i18n))}" aria-live="polite">
+        <p class="rel-status">${esc(s.relLoading)}</p>
+        <noscript><p class="rel-status"><a href="${GITHUB_RELEASES}" rel="noopener">${esc(s.relGithub)}</a></p></noscript>
+      </div>
+      ${icons}
+    </div>
+  </section>
+</main>`;
+
+  return `<!doctype html>
+<html lang="${lang.hreflang}" dir="${lang.dir}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(desc)}">
+<meta name="author" content="${AUTHOR.name}">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<meta name="theme-color" content="#fbfaf8">
+<link rel="canonical" href="${url}">
+${alternates}
+<link rel="alternate" hreflang="x-default" href="${pageUrl("en")}">
+<link rel="icon" type="image/png" sizes="32x32" href="${assets}favicon-32.png">
+<link rel="apple-touch-icon" href="${assets}apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="QRSnip">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:url" content="${url}">
+<meta property="og:image" content="${og}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${esc(heading)}">
+<meta property="og:locale" content="${lang.locale}">
+${ogAlt}
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(title)}">
+<meta name="twitter:description" content="${esc(desc)}">
+<meta name="twitter:image" content="${og}">
+${isRel ? releasesLd(lang, s) : jsonLd(lang, s)}
+${isRel ? "" : `<link rel="preload" as="image" href="${assets}screens/scan.jpg" fetchpriority="high">`}
+<link rel="stylesheet" href="${assets}site.css">
+</head>
+<body>
+<a class="skip" href="#main">${esc(s.skip)}</a>
+
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="${home}"><img src="${assets}icon-256.png" width="28" height="28" alt=""><span>QRSnip</span></a>
+    <nav class="nav" aria-label="QRSnip">${navLinks}</nav>
+    <div class="bar-end">
+      <details class="lang">
+        <summary aria-label="${esc(s.langLabel)}">${ICON.globe}<span>${esc(lang.name)}</span>${ICON.chevron}</summary>
+        <ul>${langItems}</ul>
+      </details>
+      <a class="icon-link" href="${REPO}" rel="noopener" aria-label="GitHub">${ICON.github}</a>
+      <a class="btn btn--sm" href="${isRel ? "#latest" : "#download"}" data-dl-auto>${esc(s.navDownload)}</a>
+      <details class="menu">
+        <summary aria-label="${esc(s.menu)}">${ICON.menu}</summary>
+        <nav aria-label="QRSnip">${navLinks}</nav>
+      </details>
+    </div>
+  </div>
+</header>
+
+${isRel ? releasesMain : homeMain}
 
 <footer>
   <div class="wrap">
@@ -283,7 +329,7 @@ ${jsonLd(lang, s)}
         ${navLinks}
       </nav>
       <nav class="col" aria-label="${esc(s.source)}">
-        <a href="${RELEASES}">${esc(s.dlAll)}</a>
+        <a href="${relHref}">${esc(s.dlAll)}</a>
         <a href="${REPO}" rel="noopener">${esc(s.source)}</a>
         <a href="${SITE}">${esc(s.privacy)}</a>
         <a href="${COFFEE}" rel="noopener">${esc(s.coffee)}</a>
@@ -314,18 +360,21 @@ for (const lang of LANGUAGES) {
   const dir = join(ROOT, pagePath(lang.code));
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, "index.html"), renderPage(lang));
+  const relDir = join(ROOT, pagePath(lang.code, "releases"));
+  mkdirSync(relDir, { recursive: true });
+  writeFileSync(join(relDir, "index.html"), renderPage(lang, "releases"));
 }
 mkdirSync(join(ROOT, "download/assets"), { recursive: true });
 copyFileSync(join(ROOT, "site-src/site.css"), join(ROOT, "download/assets/site.css"));
 copyFileSync(join(ROOT, "site-src/site.js"), join(ROOT, "download/assets/site.js"));
 
-const urls = LANGUAGES.map((l) => {
-  const alts = [...LANGUAGES.map((a) => `<xhtml:link rel="alternate" hreflang="${a.hreflang}" href="${pageUrl(a.code)}"/>`), `<xhtml:link rel="alternate" hreflang="x-default" href="${pageUrl("en")}"/>`].join("\n    ");
-  return `  <url>\n    <loc>${pageUrl(l.code)}</loc>\n    <lastmod>${BUILD_DATE}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>${l.code === "en" ? "1.0" : "0.8"}</priority>\n    ${alts}\n  </url>`;
-});
+const urls = ["", "releases"].flatMap((page) => LANGUAGES.map((l) => {
+  const alts = [...LANGUAGES.map((a) => `<xhtml:link rel="alternate" hreflang="${a.hreflang}" href="${pageUrl(a.code, page)}"/>`), `<xhtml:link rel="alternate" hreflang="x-default" href="${pageUrl("en", page)}"/>`].join("\n    ");
+  return `  <url>\n    <loc>${pageUrl(l.code, page)}</loc>\n    <lastmod>${BUILD_DATE}</lastmod>\n    <changefreq>${page ? "weekly" : "monthly"}</changefreq>\n    <priority>${l.code === "en" ? (page ? "0.9" : "1.0") : page ? "0.7" : "0.8"}</priority>\n    ${alts}\n  </url>`;
+}));
 urls.push(`  <url>\n    <loc>${SITE}</loc>\n    <lastmod>${BUILD_DATE}</lastmod>\n    <changefreq>yearly</changefreq>\n    <priority>0.3</priority>\n  </url>`);
 writeFileSync(join(ROOT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join("\n")}\n</urlset>\n`);
 writeFileSync(join(ROOT, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}sitemap.xml\n`);
 writeFileSync(join(ROOT, ".nojekyll"), "");
 
-console.log(`Built ${LANGUAGES.length} pages, sitemap.xml, robots.txt`);
+console.log(`Built ${LANGUAGES.length * 2} pages, sitemap.xml, robots.txt`);
