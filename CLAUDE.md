@@ -78,6 +78,8 @@ npm run build              # release bundle (unsigned until Phase 3)
 
 **Developing the extension:** run `npm run build:extension`, then in `chrome://extensions` (Developer mode) → Load unpacked → select `dist/staging-chrome`. Re-run the build after each change and click reload. (The repo root is no longer loadable directly.)
 
+**macOS glass dock:** the scanner's bottom bar is a "liquid glass" capsule on macOS only (`.is-mac #qrs-dock` in `desktop/web/desktop.css`; `platform.js` sets the `is-mac` class on `<html>`), with a solid fallback for "Reduce transparency". Windows and the extension keep the shared dock style.
+
 **Desktop typography:** `desktop/web/desktop.css` overrides the shared `--qrs-font`/`--qrs-mono` with the platform UI fonts (SF Pro / Segoe UI Variable, system mono) — native look and consistent coverage of all 14 scripts; the extension keeps bundled IBM Plex. Window styling is in `desktop/web/window.css` (+ `preferences.css`).
 
 **Desktop caveats:** the desktop dev binary is unbundled, so macOS attributes Screen Recording/Camera permission to the parent app (terminal/VS Code). Hotkey is global — never use ⌘⇧Q (macOS Log Out). Large `blob:` image URLs rendered blank in WKWebView; the platform hands the scanner a data URL instead (see `desktop/web/platform.js`).

@@ -7,6 +7,8 @@ const QRSnipPlatform = (() => {
   const { invoke } = window.__TAURI__.core;
   const STORAGE_PREFIX = "qrsnip:";
   const IS_MAC = /Mac/i.test(navigator.platform || navigator.userAgent);
+  // Lets desktop.css style per OS (e.g. the macOS glass dock).
+  document.documentElement.classList.toggle("is-mac", IS_MAC);
 
   /**
    * "Alt+Q" → "⌥Q" on macOS, "Alt+Q" on Windows. Accelerators are Tauri-style
