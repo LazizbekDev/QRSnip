@@ -44,7 +44,8 @@
           "x": 450,
           "y": 190
         }
-      }
+      },
+      "signingIdentity": "-"
     },
     "windows": {
       "nsis": {
