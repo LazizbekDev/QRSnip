@@ -62,7 +62,7 @@ function jsonLd(lang, s) {
     screenshot: `${SITE}download/assets/og-image.png`,
     applicationCategory: "UtilitiesApplication",
     operatingSystem: "Windows 10, Windows 11, macOS 12 or later",
-    softwareVersion: "0.1.0",
+    softwareVersion: "0.1.1",
     downloadUrl: pageUrl(lang.code, "releases"),
     installUrl: pageUrl(lang.code, "releases"),
     license: "https://opensource.org/license/isc-license-txt",
