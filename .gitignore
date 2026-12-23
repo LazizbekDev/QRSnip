@@ -21,3 +21,9 @@ node_modules/
 package-lock.json
 # Keep vendor/ committed so Store packs work without a rebuild
 
+
+# Desktop app (Tauri)
+desktop/node_modules/
+desktop/dist-web/
+desktop/src-tauri/target/
+desktop/src-tauri/gen/

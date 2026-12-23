@@ -1,0 +1,16 @@
+{
+  "name": "qrsnip-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "QRSnip desktop app (Windows + macOS)",
+  "scripts": {
+    "build:web": "node scripts/build-web.mjs",
+    "dev": "npm run build:web && tauri dev",
+    "build": "tauri build",
+    "tauri": "tauri",
+    "icons": "node scripts/build-icons.mjs"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2"
+  }
+}

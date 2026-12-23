@@ -1,0 +1,15 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Scanner overlay and app windows: core APIs only. Our own commands are not plugin-scoped.",
+  "windows": [
+    "overlay",
+    "welcome",
+    "settings",
+    "camera"
+  ],
+  "permissions": [
+    "core:default",
+    "core:window:allow-start-dragging"
+  ]
+}

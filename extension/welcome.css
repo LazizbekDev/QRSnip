@@ -1,0 +1,44 @@
+/* First-run guide page of the browser extension (the desktop app has its own: desktop/web/guide.css). */
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  box-sizing: border-box;
+  background: var(--qrs-ink);
+  color: var(--qrs-text);
+  font-family: var(--qrs-font);
+  font-size: 14px;
+  line-height: 1.55;
+}
+main {
+  width: 100%;
+  max-width: 520px;
+  padding: 28px 24px;
+  background: var(--qrs-panel-solid);
+  border: 1px solid var(--qrs-border);
+  border-radius: var(--qrs-radius);
+  text-align: center;
+}
+h1 { margin: 0 0 6px; font-size: 22px; }
+p { margin: 0; }
+.muted { color: var(--qrs-muted); }
+.box {
+  margin-top: 18px;
+  padding: 14px 16px;
+  border: 1px solid var(--qrs-border);
+  border-radius: var(--qrs-radius-sm);
+}
+.warn { border-color: rgba(251, 191, 36, 0.45); }
+.warn button { margin-top: 10px; }
+img {
+  display: block;
+  width: 200px;
+  height: 200px;
+  margin: 14px auto 0;
+  border-radius: var(--qrs-radius-xs);
+  image-rendering: pixelated;
+}
+[hidden] { display: none !important; }

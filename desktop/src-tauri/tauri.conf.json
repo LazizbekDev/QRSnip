@@ -1,0 +1,67 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "QRSnip",
+  "version": "0.1.0",
+  "identifier": "io.github.lazizbekdev.qrsnip",
+  "build": {
+    "frontendDist": "../dist-web",
+    "beforeBuildCommand": "npm run build:web"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src 'self' ipc: http://ipc.localhost"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "category": "Utility",
+    "shortDescription": "Scan QR codes and barcodes anywhere on your screen",
+    "longDescription": "QRSnip reads QR codes and barcodes from anywhere on your screen — any app, any window. Press a shortcut, draw around a code and get the result. Everything runs on your device: nothing is uploaded.",
+    "copyright": "QRSnip",
+    "macOS": {
+      "minimumSystemVersion": "12.0",
+      "entitlements": "Entitlements.plist",
+      "dmg": {
+        "windowSize": {
+          "width": 620,
+          "height": 380
+        },
+        "appPosition": {
+          "x": 170,
+          "y": 190
+        },
+        "applicationFolderPosition": {
+          "x": 450,
+          "y": 190
+        }
+      },
+      "signingIdentity": "-"
+    },
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "displayLanguageSelector": false,
+        "languages": [
+          "English",
+          "Russian",
+          "German",
+          "Japanese",
+          "SimpChinese",
+          "French",
+          "Spanish",
+          "Arabic"
+        ]
+      }
+    }
+  }
+}

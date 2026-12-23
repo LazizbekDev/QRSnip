@@ -5,10 +5,13 @@
   "description": "QRSnip Chrome extension — screen QR & barcode scanner",
   "scripts": {
     "build:decoder": "node scripts/build-decoder.mjs",
-    "check:permissions": "node scripts/check-unused-permissions.mjs",
-    "pack": "npm run build:decoder && bash pack.sh",
-    "pack:firefox": "npm run build:decoder && bash pack.sh --firefox",
-    "pack:all": "npm run build:decoder && bash pack.sh --all"
+    "build:extension": "node scripts/build-extension.mjs",
+    "check:permissions": "node scripts/build-extension.mjs && node scripts/check-unused-permissions.mjs --root dist/staging-chrome",
+    "check:shared": "node scripts/check-shared-purity.mjs",
+    "pack": "npm run check:shared && npm run build:decoder && bash pack.sh",
+    "pack:firefox": "npm run check:shared && npm run build:decoder && bash pack.sh --firefox",
+    "pack:all": "npm run check:shared && npm run build:decoder && bash pack.sh --all",
+    "generate:welcome-codes": "node scripts/generate-welcome-codes.mjs"
   },
   "repository": {
     "type": "git",
@@ -19,6 +22,7 @@
     "zxing-wasm": "^3.1.2"
   },
   "devDependencies": {
-    "esbuild": "^0.28.1"
+    "esbuild": "^0.28.1",
+    "qrcode": "^1.5.4"
   }
 }

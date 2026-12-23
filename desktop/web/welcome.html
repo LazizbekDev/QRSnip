@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QRSnip</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="desktop.css">
+  <link rel="stylesheet" href="window.css">
+</head>
+<body class="win">
+  <div class="drag" data-tauri-drag-region></div>
+  <main class="wl" data-fit>
+    <header class="wl-head">
+      <img class="wl-logo" src="logo.png" alt="">
+      <div>
+        <h1 data-t="welcome_title"></h1>
+        <p data-t="welcome_intro"></p>
+      </div>
+    </header>
+
+    <ol class="wl-steps">
+      <!-- macOS only: QRSnip cannot see the screen until the user allows it. -->
+      <li class="wl-step" id="perm" hidden>
+        <span class="wl-num" aria-hidden="true"></span>
+        <div class="wl-body">
+          <div class="wl-row">
+            <h2 data-t="welcome_perm_title"></h2>
+            <span class="wl-pill" id="perm-ok" hidden><i></i><span data-t="welcome_perm_ok"></span></span>
+          </div>
+          <div class="wl-collapse">
+            <p class="wl-text" data-t="welcome_perm_body"></p>
+            <button type="button" class="wl-btn wl-btn--secondary" id="perm-btn" data-t="notice_action_screen_settings"></button>
+            <p class="wl-hint" id="perm-restart" data-t="welcome_perm_restart" hidden></p>
+          </div>
+        </div>
+      </li>
+
+      <li class="wl-step" id="try-step">
+        <span class="wl-num" aria-hidden="true"></span>
+        <div class="wl-body">
+          <h2 id="try"></h2>
+          <div class="wl-sample">
+            <img id="demo" alt="">
+            <p class="wl-text" data-t="welcome_more"></p>
+          </div>
+        </div>
+      </li>
+    </ol>
+
+    <footer class="wl-foot">
+      <p class="wl-where" id="where"></p>
+      <button type="button" class="wl-btn wl-btn--primary" id="done" data-t="welcome_done"></button>
+    </footer>
+  </main>
+  <script src="platform.js"></script>
+  <script src="platform-contract.js"></script>
+  <script src="i18n.js"></script>
+  <script src="settings.js"></script>
+  <script src="ui-kit.js"></script>
+  <script src="welcome.js"></script>
+</body>
+</html>

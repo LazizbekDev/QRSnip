@@ -1,0 +1,175 @@
+/* App window base (first-run guide, Settings). Calm, left-aligned, one accent colour; native font (see desktop.css). */
+
+.win {
+  --ink: #0d1116;
+  --text: #e8edf3;
+  --text-2: #93a3b7;
+  --text-3: #6f8094;
+  --line: rgba(255, 255, 255, 0.075);
+  --accent: #2dd4bf;
+  --ok: #34d399;
+  margin: 0;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--ink);
+  color: var(--text);
+  font: 13px/1.5 var(--qrs-font);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  cursor: default;
+}
+/* A faint glow at the top, the only decoration. */
+.win::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(90% 45% at 50% -8%, rgba(45, 212, 191, 0.11), transparent 70%);
+  pointer-events: none;
+}
+.drag { position: fixed; inset: 0 0 auto 0; height: 38px; z-index: 2; }
+[hidden] { display: none !important; }
+
+.wl {
+  position: relative;
+  box-sizing: border-box;
+  height: 100%;
+  padding: 30px 36px 24px;
+  display: flex;
+  flex-direction: column;
+}
+/* macOS: the traffic lights sit over the content (transparent title bar). */
+.is-mac .wl { padding-top: 54px; }
+
+/* ── Header ─────────────────────────────────────────── */
+.wl-head { display: flex; align-items: center; gap: 16px; margin-bottom: 26px; }
+.wl-logo {
+  width: 56px;
+  height: 56px;
+  border-radius: 13px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 10px 28px rgba(0, 0, 0, 0.5);
+}
+.wl h1 { margin: 0; font-size: 23px; font-weight: 650; letter-spacing: -0.018em; line-height: 1.2; }
+.wl-head p { margin: 4px 0 0; color: var(--text-2); font-size: 13.5px; }
+
+/* ── Steps ──────────────────────────────────────────── */
+.wl-steps {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+  overflow: auto;
+  scrollbar-width: none;
+}
+.wl-steps::-webkit-scrollbar { display: none; }
+
+.wl-step { display: flex; gap: 16px; padding: 18px 0; border-top: 1px solid var(--line); }
+.wl-num {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin-top: 1px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-2);
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.11);
+}
+.wl-num::before { counter-increment: step; content: counter(step); }
+.wl-body { flex: 1; min-width: 0; }
+.wl h2 { margin: 0; font-size: 14.5px; font-weight: 600; letter-spacing: -0.006em; line-height: 1.4; }
+.wl-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.wl-text { margin: 6px 0 0; color: var(--text-2); font-size: 13px; line-height: 1.55; }
+.wl-hint { margin: 12px 0 0; color: var(--text-3); font-size: 12px; line-height: 1.5; }
+
+/* Once allowed, the permission step collapses to a single status row. */
+.wl-step.is-done .wl-collapse { display: none; }
+.wl-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 22px;
+  padding: 0 10px;
+  border-radius: 11px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--ok);
+  background: rgba(52, 211, 153, 0.11);
+  box-shadow: inset 0 0 0 1px rgba(52, 211, 153, 0.26);
+}
+.wl-pill i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+/* Sample code */
+.wl-sample { display: flex; align-items: center; gap: 18px; margin-top: 14px; }
+.wl-sample img {
+  flex: none;
+  width: 116px;
+  height: 116px;
+  box-sizing: border-box;
+  padding: 9px;
+  border-radius: 10px;
+  background: #fff;
+  image-rendering: pixelated;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12), 0 12px 28px rgba(0, 0, 0, 0.45);
+}
+.wl-sample .wl-text { flex: 1; margin: 0; }
+
+/* Key caps in the heading */
+.keycap {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 7px;
+  margin-inline: 1px;
+  vertical-align: 1px;
+  border-radius: 6px;
+  font: 600 12.5px var(--qrs-font);
+  color: var(--text);
+  background: linear-gradient(#2b333e, #222a34);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.13), 0 1.5px 0 rgba(0, 0, 0, 0.65);
+}
+
+/* ── Footer ─────────────────────────────────────────── */
+.wl-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.wl-where { margin: 0; max-width: 340px; color: var(--text-3); font-size: 12px; line-height: 1.5; }
+
+/* ── Buttons ────────────────────────────────────────── */
+.wl-btn {
+  height: 32px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 8px;
+  font: 600 13px var(--qrs-font);
+  cursor: pointer;
+  transition: background-color 120ms ease, transform 80ms ease, box-shadow 120ms ease;
+}
+.wl-btn:active { transform: translateY(0.5px); }
+.wl-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wl-btn--secondary {
+  margin-top: 14px;
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.13);
+}
+.wl-btn--secondary:hover { background: rgba(255, 255, 255, 0.11); }
+.wl-btn--primary {
+  min-width: 116px;
+  color: #04201b;
+  background: var(--accent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 6px 18px rgba(45, 212, 191, 0.2);
+}
+.wl-btn--primary:hover { background: #4be0cd; }
