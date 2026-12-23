@@ -8,36 +8,11 @@
   const PERMISSION_POLL_MS = 1500;
   const $ = (id) => document.getElementById(id);
 
-  /** "⌥Q" → ["⌥", "Q"]; "Ctrl+Alt+K" → ["Ctrl", "Alt", "K"]. */
-  function keyParts(label) {
-    return label.includes("+") ? label.split("+") : [...label];
-  }
-
   /** Put the hotkey as key caps where the translated sentence has {key}. */
   function renderTryHeading(label) {
     const marker = "\u0000";
     const [before, after = ""] = t("welcome_try_key", { key: marker }).split(marker);
-    const caps = keyParts(label).map((part) => {
-      const cap = document.createElement("kbd");
-      cap.className = "keycap";
-      cap.textContent = part;
-      return cap;
-    });
-    $("try").replaceChildren(before, ...caps, after);
-  }
-
-  /** Size the window to its content: the permission step is taller until it is allowed. */
-  function fitWindow() {
-    const wl = document.querySelector(".wl");
-    const style = getComputedStyle(wl);
-    const gap = (el) => el.offsetHeight + parseFloat(getComputedStyle(el).marginBottom);
-    const content =
-      gap(wl.querySelector(".wl-head")) +
-      // The list stretches to fill the window, so add up the steps themselves.
-      [...wl.querySelectorAll(".wl-step")].reduce((sum, step) => sum + step.offsetHeight, 0) +
-      gap(wl.querySelector(".wl-foot"));
-    const height = Math.ceil(content + parseFloat(style.paddingTop) + parseFloat(style.paddingBottom));
-    void invoke("welcome_fit", { height });
+    $("try").replaceChildren(before, ...QRSnipUI.keycaps(label), after);
   }
 
   async function setUpPermissionStep() {
@@ -48,7 +23,7 @@
       const changed = allowed !== $("perm").classList.contains("is-done");
       $("perm").classList.toggle("is-done", allowed);
       $("perm-ok").hidden = !allowed;
-      if (changed) fitWindow();
+      if (changed) QRSnipUI.fitWindow("welcome");
     }
 
     $("perm-btn").addEventListener("click", async () => {
@@ -56,7 +31,7 @@
       await invoke("request_screen_permission");
       await invoke("open_system_settings", { target: "screen_capture" });
       $("perm-restart").hidden = false;
-      fitWindow();
+      QRSnipUI.fitWindow("welcome");
     });
 
     await refresh();
@@ -71,6 +46,8 @@
       el.textContent = t(el.dataset.t);
     });
 
+    // The sample code says "it works" in the page's language, so the scan result matches.
+    $("demo").src = `welcome-demo/${getLocale()}.png`;
     $("where").textContent = t(IS_MAC ? "welcome_where_mac" : "welcome_where_win");
 
     // If the hotkey could not be registered the tray menu is the way in; skip the try-it step.
@@ -79,7 +56,7 @@
     if (key) renderTryHeading(key);
 
     if (IS_MAC) await setUpPermissionStep();
-    fitWindow();
+    QRSnipUI.fitWindow("welcome");
     $("done").addEventListener("click", () => void invoke("welcome_finish"));
   });
 })();

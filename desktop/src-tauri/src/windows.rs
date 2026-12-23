@@ -1,0 +1,77 @@
+//! The app's regular windows (first-run guide, Settings): ordinary, decorated
+//! windows, as opposed to the full-screen scanner overlay in overlay.rs.
+
+use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent};
+
+/// One regular window: its label, the page it shows and its (fixed) width in points.
+pub struct Spec {
+    pub label: &'static str,
+    pub page: &'static str,
+    pub width: f64,
+    /// Initial height; pages then ask for the height of their content (`window_fit`).
+    pub height: f64,
+}
+
+pub const WELCOME: Spec = Spec { label: "welcome", page: "welcome.html", width: 560.0, height: 640.0 };
+pub const SETTINGS: Spec = Spec { label: "settings", page: "preferences.html", width: 520.0, height: 600.0 };
+const ALL: [&Spec; 2] = [&WELCOME, &SETTINGS];
+
+const MIN_HEIGHT: f64 = 360.0;
+const MAX_HEIGHT: f64 = 820.0;
+
+/// Show the window, creating it if needed. Returns it and whether it was newly created.
+pub fn open(app: &AppHandle, spec: &'static Spec) -> tauri::Result<(WebviewWindow, bool)> {
+    if let Some(win) = app.get_webview_window(spec.label) {
+        let _ = win.unminimize();
+        let _ = win.show();
+        let _ = win.set_focus();
+        return Ok((win, false));
+    }
+
+    // A menu-bar-only (Accessory) app cannot bring a window in front of other apps.
+    // Be a regular app while one of these windows is open.
+    #[cfg(target_os = "macos")]
+    let _ = app.set_activation_policy(tauri::ActivationPolicy::Regular);
+
+    let builder = WebviewWindowBuilder::new(app, spec.label, WebviewUrl::App(spec.page.into()))
+        .title("QRSnip")
+        .inner_size(spec.width, spec.height)
+        .resizable(false)
+        .center();
+    // macOS: transparent title bar, the page draws underneath the traffic lights.
+    #[cfg(target_os = "macos")]
+    let builder = builder.title_bar_style(tauri::TitleBarStyle::Overlay).hidden_title(true);
+    let win = builder.build()?;
+
+    #[cfg(target_os = "macos")]
+    {
+        let handle = app.clone();
+        win.on_window_event(move |event| {
+            // Back to menu-bar-only once the last regular window is gone.
+            if matches!(event, WindowEvent::Destroyed) && !other_open(&handle, spec.label) {
+                let _ = handle.set_activation_policy(tauri::ActivationPolicy::Accessory);
+            }
+        });
+    }
+    let _ = win.set_focus();
+    Ok((win, true))
+}
+
+#[cfg(target_os = "macos")]
+fn other_open(app: &AppHandle, closing: &str) -> bool {
+    ALL.iter().any(|s| s.label != closing && app.get_webview_window(s.label).is_some())
+}
+
+/// Whether one of these windows is on screen (the overlay must not hide the whole app then).
+pub fn any_visible(app: &AppHandle) -> bool {
+    ALL.iter().any(|s| app.get_webview_window(s.label).is_some_and(|w| w.is_visible().unwrap_or(false)))
+}
+
+/// A page measures its content and asks for a window of that height.
+#[tauri::command]
+pub fn window_fit(app: AppHandle, label: String, height: f64) -> Result<(), String> {
+    let spec = ALL.iter().find(|s| s.label == label).ok_or("unknown window")?;
+    let win = app.get_webview_window(spec.label).ok_or("window not open")?;
+    win.set_size(tauri::LogicalSize::new(spec.width, height.clamp(MIN_HEIGHT, MAX_HEIGHT)))
+        .map_err(|e| e.to_string())
+}

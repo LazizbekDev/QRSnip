@@ -220,6 +220,8 @@ const QRSNIP_STRINGS = {
     welcome_perm_ok: "Screen access allowed",
     welcome_perm_restart: "Allowed it but still blocked? Quit QRSnip from the menu bar and open it again.",
     welcome_done: "Got it",
+    // Content of the sample QR code on the first-run page (scripts/generate-welcome-codes.mjs renders it).
+    welcome_demo_text: "It works! QRSnip read this QR code.",
   },
   ja: {
     welcome_title: "QRSnip の準備ができました",
@@ -437,6 +439,8 @@ const QRSNIP_STRINGS = {
     welcome_perm_ok: "画面へのアクセスが許可されています",
     welcome_perm_restart: "許可してもまだブロックされる場合は、メニューバーから QRSnip を終了して、もう一度開いてください。",
     welcome_done: "OK",
+    // Content of the sample QR code on the first-run page (scripts/generate-welcome-codes.mjs renders it).
+    welcome_demo_text: "成功です！QRSnip がこの QR コードを読み取りました。",
   },
   zh: {
     welcome_title: "QRSnip 已就绪",
@@ -654,6 +658,8 @@ const QRSNIP_STRINGS = {
     welcome_perm_ok: "已允许访问屏幕",
     welcome_perm_restart: "已允许但仍被拦截？请从菜单栏退出 QRSnip，然后重新打开。",
     welcome_done: "知道了",
+    // Content of the sample QR code on the first-run page (scripts/generate-welcome-codes.mjs renders it).
+    welcome_demo_text: "成功了！QRSnip 已读取此二维码。",
   },
   ru: {
     welcome_title: "QRSnip готов к работе",
@@ -871,6 +877,8 @@ const QRSNIP_STRINGS = {
     welcome_perm_ok: "Доступ к экрану разрешён",
     welcome_perm_restart: "Разрешили, но всё равно блокируется? Выйдите из QRSnip через строку меню и откройте его снова.",
     welcome_done: "Понятно",
+    // Content of the sample QR code on the first-run page (scripts/generate-welcome-codes.mjs renders it).
+    welcome_demo_text: "Работает! QRSnip прочитал этот QR-код.",
   },
   de: {
     welcome_title: "QRSnip ist bereit",
@@ -1088,6 +1096,8 @@ const QRSNIP_STRINGS = {
     welcome_perm_ok: "Bildschirmzugriff erlaubt",
     welcome_perm_restart: "Erlaubt, aber immer noch blockiert? Beenden Sie QRSnip über die Menüleiste und öffnen Sie es erneut.",
     welcome_done: "Verstanden",
+    // Content of the sample QR code on the first-run page (scripts/generate-welcome-codes.mjs renders it).
+    welcome_demo_text: "Es funktioniert! QRSnip hat diesen QR-Code gelesen.",
   },
   uz: {
     welcome_title: "QRSnip tayyor",
@@ -1305,6 +1315,8 @@ const QRSNIP_STRINGS = {
     welcome_perm_ok: "Ekranga ruxsat berilgan",
     welcome_perm_restart: "Ruxsat berdingiz, lekin hali ham bloklanyaptimi? QRSnip'dan menyu panelidan chiqing va qayta oching.",
     welcome_done: "Tushunarli",
+    // Content of the sample QR code on the first-run page (scripts/generate-welcome-codes.mjs renders it).
+    welcome_demo_text: "Ishladi! QRSnip bu QR kodni o'qidi.",
   },
   hi: {
     welcome_title: "QRSnip तैयार है",
@@ -1522,6 +1534,8 @@ const QRSNIP_STRINGS = {
     welcome_perm_ok: "स्क्रीन एक्सेस की अनुमति मिल गई",
     welcome_perm_restart: "अनुमति दी फिर भी ब्लॉक है? मेन्यू बार से QRSnip बंद करें और दोबारा खोलें।",
     welcome_done: "समझ गया",
+    // Content of the sample QR code on the first-run page (scripts/generate-welcome-codes.mjs renders it).
+    welcome_demo_text: "यह काम करता है! QRSnip ने यह QR कोड पढ़ लिया।",
   },
   id: {
     welcome_title: "QRSnip siap digunakan",
@@ -1739,6 +1753,8 @@ const QRSNIP_STRINGS = {
     welcome_perm_ok: "Akses layar diizinkan",
     welcome_perm_restart: "Sudah diizinkan tetapi masih diblokir? Keluar dari QRSnip lewat bilah menu lalu buka lagi.",
     welcome_done: "Mengerti",
+    // Content of the sample QR code on the first-run page (scripts/generate-welcome-codes.mjs renders it).
+    welcome_demo_text: "Berhasil! QRSnip membaca kode QR ini.",
   },
   th: {
     welcome_title: "QRSnip พร้อมใช้งานแล้ว",
@@ -1956,6 +1972,8 @@ const QRSNIP_STRINGS = {
     welcome_perm_ok: "อนุญาตการเข้าถึงหน้าจอแล้ว",
     welcome_perm_restart: "อนุญาตแล้วแต่ยังถูกบล็อก? ออกจาก QRSnip จากแถบเมนูแล้วเปิดใหม่อีกครั้ง",
     welcome_done: "เข้าใจแล้ว",
+    // Content of the sample QR code on the first-run page (scripts/generate-welcome-codes.mjs renders it).
+    welcome_demo_text: "ใช้งานได้! QRSnip อ่านคิวอาร์โค้ดนี้แล้ว",
   },
   fr: {
     welcome_title: "QRSnip est prêt",
@@ -2173,6 +2191,8 @@ const QRSNIP_STRINGS = {
     welcome_perm_ok: "Accès à l'écran autorisé",
     welcome_perm_restart: "Autorisé mais toujours bloqué ? Quittez QRSnip depuis la barre des menus puis rouvrez-le.",
     welcome_done: "Compris",
+    // Content of the sample QR code on the first-run page (scripts/generate-welcome-codes.mjs renders it).
+    welcome_demo_text: "Ça marche ! QRSnip a lu ce QR code.",
   },
   es: {
     welcome_title: "QRSnip está listo",
@@ -2390,6 +2410,8 @@ const QRSNIP_STRINGS = {
     welcome_perm_ok: "Acceso a la pantalla permitido",
     welcome_perm_restart: "¿Lo permitiste pero sigue bloqueado? Sal de QRSnip desde la barra de menús y ábrelo de nuevo.",
     welcome_done: "Entendido",
+    // Content of the sample QR code on the first-run page (scripts/generate-welcome-codes.mjs renders it).
+    welcome_demo_text: "¡Funciona! QRSnip ha leído este código QR.",
   },
   ar: {
     welcome_title: "QRSnip جاهز",
@@ -2607,6 +2629,8 @@ const QRSNIP_STRINGS = {
     welcome_perm_ok: "تم السماح بالوصول إلى الشاشة",
     welcome_perm_restart: "سمحت لكنه ما زال محظورًا؟ أنهِ QRSnip من شريط القوائم ثم افتحه مرة أخرى.",
     welcome_done: "فهمت",
+    // Content of the sample QR code on the first-run page (scripts/generate-welcome-codes.mjs renders it).
+    welcome_demo_text: "نجح الأمر! قرأ QRSnip رمز QR هذا.",
   },
   fa: {
     welcome_title: "QRSnip آماده است",
@@ -2824,6 +2848,8 @@ const QRSNIP_STRINGS = {
     welcome_perm_ok: "دسترسی به صفحه مجاز است",
     welcome_perm_restart: "اجازه داده‌اید اما هنوز مسدود است؟ QRSnip را از نوار منو ببندید و دوباره باز کنید.",
     welcome_done: "متوجه شدم",
+    // Content of the sample QR code on the first-run page (scripts/generate-welcome-codes.mjs renders it).
+    welcome_demo_text: "کار کرد! QRSnip این کد QR را خواند.",
   },
   vi: {
     welcome_title: "QRSnip đã sẵn sàng",
@@ -3041,6 +3067,8 @@ const QRSNIP_STRINGS = {
     welcome_perm_ok: "Đã cho phép truy cập màn hình",
     welcome_perm_restart: "Đã cho phép nhưng vẫn bị chặn? Hãy thoát QRSnip từ thanh menu rồi mở lại.",
     welcome_done: "Đã hiểu",
+    // Content of the sample QR code on the first-run page (scripts/generate-welcome-codes.mjs renders it).
+    welcome_demo_text: "Hoạt động rồi! QRSnip đã đọc mã QR này.",
   },
 };
 

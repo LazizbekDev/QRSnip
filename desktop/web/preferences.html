@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QRSnip</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="desktop.css">
+  <link rel="stylesheet" href="window.css">
+  <link rel="stylesheet" href="preferences.css">
+</head>
+<body class="win">
+  <div class="drag" data-tauri-drag-region></div>
+  <main class="pf" data-fit>
+    <h1 data-t="settings_title"></h1>
+
+    <section class="pf-card">
+      <label class="pf-row">
+        <span class="pf-text">
+          <span class="pf-title" data-t="setting_autoscan"></span>
+          <span class="pf-hint" data-t="setting_autoscan_hint"></span>
+        </span>
+        <span class="switch"><input type="checkbox" id="autoscan"><i></i></span>
+      </label>
+      <label class="pf-row">
+        <span class="pf-text">
+          <span class="pf-title" data-t="setting_manual"></span>
+          <span class="pf-hint" data-t="setting_manual_hint"></span>
+        </span>
+        <span class="switch"><input type="checkbox" id="manual"><i></i></span>
+      </label>
+    </section>
+
+    <section class="pf-card">
+      <div class="pf-row">
+        <label class="pf-text" for="language">
+          <span class="pf-title" data-t="setting_language"></span>
+          <span class="pf-hint" data-t="setting_language_hint"></span>
+        </label>
+        <span class="select"><select id="language"></select></span>
+      </div>
+      <label class="pf-row">
+        <span class="pf-text">
+          <span class="pf-title" data-t="setting_autostart"></span>
+          <span class="pf-hint" data-t="setting_autostart_hint"></span>
+        </span>
+        <span class="switch"><input type="checkbox" id="autostart"><i></i></span>
+      </label>
+      <div class="pf-row">
+        <span class="pf-text">
+          <span class="pf-title" data-t="shortcut"></span>
+          <span class="pf-keys" id="keys"></span>
+        </span>
+        <button type="button" class="wl-btn wl-btn--secondary pf-btn" id="change-key" data-t="set_shortcut"></button>
+      </div>
+    </section>
+
+    <section class="pf-card">
+      <div class="pf-row">
+        <span class="pf-text">
+          <span class="pf-title" data-t="support_title"></span>
+          <span class="pf-hint" data-t="support_hint"></span>
+        </span>
+        <a class="pf-coffee" id="coffee" href="#"><span aria-hidden="true">☕</span> <span data-t="support_coffee"></span></a>
+      </div>
+    </section>
+  </main>
+  <script src="platform.js"></script>
+  <script src="platform-contract.js"></script>
+  <script src="i18n.js"></script>
+  <script src="settings.js"></script>
+  <script src="history.js"></script>
+  <script src="ui-kit.js"></script>
+  <script src="shortcut-dialog.js"></script>
+  <script src="tray.js"></script>
+  <script src="preferences.js"></script>
+</body>
+</html>

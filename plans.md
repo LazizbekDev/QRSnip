@@ -63,7 +63,7 @@ Exit: choose Tauri vs Electron. Write the decision and numbers in `HANDOFF.md`.
 
 - [x] Tray/menu-bar app that runs in the background (macOS: menu-bar only, no Dock icon; menu: Scan screen / Quit, translated; Windows: left click scans, right click opens the menu). *Icon appears on macOS; menu clicks and Windows untested.*
 - [x] Launch at login (opt-in, off by default; Settings → "Launch at login" via tauri-plugin-autostart). *Untested; in `npm run dev` it would register the unbundled debug binary — test with a bundled build.*
-- [x] Hotkey rebinding: Settings → "Set shortcut" records a combination; Rust validates (needs Alt or two modifiers; OS-reserved combos refused), re-registers and persists it. Tray menu has "Settings…". *Dialog untested by a human; validation rules are unit-tested (`cargo test --lib`).*
+- [x] Hotkey rebinding: Settings → "Set shortcut" records a combination; Rust validates (needs Alt or two modifiers; OS-reserved combos refused), re-registers and persists it. Tray menu has "Settings…" which opens a dedicated Settings window (also reachable from the scanner's dock). *Dialog untested by a human; validation rules are unit-tested (`cargo test --lib`).*
 - [x] Global hotkey (Alt+Q / ⌥Q) → capture → overlay → snip → decode → result. Esc cancels. *Prototype: confirmed to show the overlay and auto-detect codes on macOS; the rest of the interaction is untested.*
 - [ ] Multi-monitor and multi-DPI correctness.
 - [x] Auto-scan highlighting all codes on the captured screen (shared UI, confirmed on macOS); [ ] click-through to the result untested.

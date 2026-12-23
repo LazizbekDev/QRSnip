@@ -19,9 +19,9 @@
  * @property {(keys: string|string[]) => Promise<void>} storage.remove
  *
  * @property {Object} session  The screenshot (or reason for none) handed to the scanner page.
- * @property {() => Promise<{capturedImage?: string, openHint?: string, openPanel?: "settings", returnUrl?: string}>} session.read
+ * @property {() => Promise<{capturedImage?: string, openHint?: string, returnUrl?: string}>} session.read
  *   capturedImage is anything usable as <img src>. openHint is a notice reason key
- *   (see NOTICE_REASONS in cropper.js). openPanel makes the scanner open that panel on load.
+ *   (see NOTICE_REASONS in cropper.js).
  * @property {() => void} session.release     The page has taken over the screenshot; free it.
  * @property {(extra: {capturedImage?: string, openHint?: string}) => Promise<void>} session.preserve
  *   Called right before the page reloads itself (language change) so the same session can be read again.
@@ -48,8 +48,8 @@
  *   in i18n.js (e.g. "desktop" drops "browser"/"extension" vocabulary). Omit for the default wording.
  *
  * Optional (undefined when the platform has no such screen):
- * @property {{isEnabled: () => Promise<boolean>, set: (enabled: boolean) => Promise<void>}} [autostart]
- *   "Launch at login". Omit when the platform has no such concept (browser extensions).
+ * @property {() => void} [openSettingsWindow]  Platforms with a dedicated settings window: the scanner's
+ *   Settings button opens it instead of the built-in panel.
  * @property {() => void} [openFileAccessSettings]    Extension: "Allow access to file URLs".
  * @property {() => void} [openCameraSettings]        Site/OS camera permission page.
  * @property {() => void} [openScreenCaptureSettings] OS screen-recording permission page.

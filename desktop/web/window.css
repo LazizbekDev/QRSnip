@@ -1,6 +1,6 @@
-/* First-run guide window. Calm, left-aligned, one accent colour; native font (see desktop.css). */
+/* App window base (first-run guide, Settings). Calm, left-aligned, one accent colour; native font (see desktop.css). */
 
-.guide {
+.win {
   --ink: #0d1116;
   --text: #e8edf3;
   --text-2: #93a3b7;
@@ -19,7 +19,7 @@
   cursor: default;
 }
 /* A faint glow at the top, the only decoration. */
-.guide::before {
+.win::before {
   content: "";
   position: fixed;
   inset: 0;

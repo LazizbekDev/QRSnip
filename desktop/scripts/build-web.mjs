@@ -31,7 +31,7 @@ const LAYOUT = [
   ["shared/ui/history.js", "history.js"],
   ["shared/ui/settings.js", "settings.js"],
   ["shared/ui/styles.css", "styles.css"],
-  ["shared/ui/welcome-demo.png", "welcome-demo.png"],
+  ["shared/ui/welcome-demo", "welcome-demo"], // one sample QR per language
   ["shared/brand/icon512.png", "logo.png"],
   ["shared/fonts", "fonts"],
   // shared: bundled decoder; platform.assetUrl() resolves the wasm next to it

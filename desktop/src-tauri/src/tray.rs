@@ -2,7 +2,7 @@
 //! between scans. Menu labels are set by the page (`set_tray_labels`) so they
 //! follow the same language as the rest of the UI.
 
-use crate::overlay;
+use crate::{overlay, settings_window};
 use tauri::{
     image::Image,
     menu::{Menu, MenuEvent, MenuItem, PredefinedMenuItem},
@@ -62,7 +62,7 @@ pub fn create(app: &AppHandle, hotkey: &str) -> tauri::Result<()> {
 fn on_menu_event(app: &AppHandle, event: MenuEvent) {
     match event.id.as_ref() {
         ID_SCAN => overlay::start_scan_after(app, MENU_CLOSE_DELAY_MS),
-        ID_SETTINGS => overlay::start_settings(app),
+        ID_SETTINGS => settings_window::open(app),
         ID_QUIT => app.exit(0),
         _ => {}
     }

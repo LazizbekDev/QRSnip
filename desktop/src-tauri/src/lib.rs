@@ -4,9 +4,11 @@ mod overlay;
 mod platform_native;
 mod session;
 mod settings;
+mod settings_window;
 mod system;
 mod tray;
 mod welcome;
+mod windows;
 
 use tauri::Manager;
 use tauri_plugin_autostart::MacosLauncher;
@@ -52,7 +54,8 @@ pub fn run() {
             hotkey::hotkey_get,
             hotkey::hotkey_set,
             welcome::welcome_finish,
-            welcome::welcome_fit,
+            windows::window_fit,
+            settings_window::open_settings_window,
             welcome::screen_permission_status,
             welcome::request_screen_permission,
             system::autostart_enabled,

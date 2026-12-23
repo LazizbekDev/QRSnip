@@ -6,11 +6,11 @@
   <title>QRSnip</title>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="desktop.css">
-  <link rel="stylesheet" href="guide.css">
+  <link rel="stylesheet" href="window.css">
 </head>
-<body class="guide">
+<body class="win">
   <div class="drag" data-tauri-drag-region></div>
-  <main class="wl">
+  <main class="wl" data-fit>
     <header class="wl-head">
       <img class="wl-logo" src="logo.png" alt="">
       <div>
@@ -41,7 +41,7 @@
         <div class="wl-body">
           <h2 id="try"></h2>
           <div class="wl-sample">
-            <img id="demo" src="welcome-demo.png" alt="">
+            <img id="demo" alt="">
             <p class="wl-text" data-t="welcome_more"></p>
           </div>
         </div>
@@ -57,6 +57,7 @@
   <script src="platform-contract.js"></script>
   <script src="i18n.js"></script>
   <script src="settings.js"></script>
+  <script src="ui-kit.js"></script>
   <script src="welcome.js"></script>
 </body>
 </html>

@@ -6,8 +6,10 @@ const HISTORY_MAX = 50;
 const IS_FIREFOX = QRSnipPlatform.store === "firefox";
 /** Store page to rate the app. Empty (desktop) hides every rating prompt. */
 const REVIEW_URL = QRSnipPlatform.reviewUrl;
-/** Content of the sample code in welcome-demo.png. */
-const WELCOME_DEMO_TEXT = "It works! QRSnip read this QR code.";
+/** The first-run sample code says the same thing in every language (i18n: welcome_demo_text). */
+function isWelcomeDemoText(raw) {
+  return Object.values(QRSNIP_STRINGS).some((table) => table.welcome_demo_text === raw);
+}
 const SUPPORT_URL = "https://www.buymeacoffee.com/lazizcore";
 
 /**

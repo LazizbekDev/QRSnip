@@ -13,7 +13,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     // Empty state — explain why (if we know) and allow drop/paste/pick.
     bgImg.style.display = "none";
     document.body.classList.add("qrs-empty");
-    void initSnip({ empty: true, openHint: openHint || null, openPanel: data.openPanel });
+    void initSnip({ empty: true, openHint: openHint || null });
     return;
   }
 
@@ -134,7 +134,7 @@ function showEarlyToast(message, type = "error") {
   }
 }
 
-function initSnip({ empty, openHint, openPanel }) {
+function initSnip({ empty, openHint }) {
   let overlay = null;
   let isSelecting = false;
   let startX = 0;
@@ -165,7 +165,6 @@ function initSnip({ empty, openHint, openPanel }) {
   buildOverlay();
   bindGlobalDropPaste();
   QRSnipPlatform.scannerReady();
-  if (openPanel === "settings") void openSettingsPanel();
   initDecoder().catch((err) => {
     console.error("[QRSnip] Decoder init failed:", err);
     showToast(t("toast_decoder_unavailable"), "error");
@@ -1104,7 +1103,7 @@ function initSnip({ empty, openHint, openPanel }) {
     // Not the moment to ask while we're warning about a risky link.
     if (results.some((r) => r.link && (r.link.level === "warn" || r.link.level === "danger"))) return;
     // Nothing to rate yet on the first-run sample.
-    if (results.some((r) => r.raw === WELCOME_DEMO_TEXT)) return;
+    if (results.some((r) => isWelcomeDemoText(r.raw))) return;
     const inner = modal.querySelector(".qrs-modal-inner");
     if (!REVIEW_URL || !inner) return;
 
@@ -1551,6 +1550,11 @@ function initSnip({ empty, openHint, openPanel }) {
 
   // ─── Settings Panel ────────────────────────────────────────────────────────
   async function openSettingsPanel() {
+    // Desktop: settings live in their own window, not on top of the screenshot.
+    if (QRSnipPlatform.openSettingsWindow) {
+      QRSnipPlatform.openSettingsWindow();
+      return;
+    }
     if (settingsOpen) {
       closeSettingsPanel();
       return;
@@ -1561,7 +1565,6 @@ function initSnip({ empty, openHint, openPanel }) {
 
     const settings = await getSettings();
     const shortcutLabel = await getShortcutLabel();
-    const autostartEnabled = QRSnipPlatform.autostart ? await QRSnipPlatform.autostart.isEnabled().catch(() => false) : null;
     autoScanEnabled = settings.autoScanEnabled;
     manualSnipEnabled = settings.manualSnipEnabled;
     const lang = settings.language || "auto";
@@ -1618,17 +1621,6 @@ function initSnip({ empty, openHint, openPanel }) {
           <option value="vi" ${lang === "vi" ? "selected" : ""}>${escapeHtml(t("lang_vi"))}</option>
         </select>
       </div>
-      ${
-        autostartEnabled === null
-          ? ""
-          : `<label class="qrs-settings-row" for="qrs-setting-autostart">
-        <input type="checkbox" id="qrs-setting-autostart" class="qrs-settings-checkbox" ${autostartEnabled ? "checked" : ""} />
-        <span class="qrs-settings-label">
-          <span class="qrs-settings-label-title">${escapeHtml(t("setting_autostart"))}</span>
-          <span class="qrs-settings-label-hint">${escapeHtml(t("setting_autostart_hint"))}</span>
-        </span>
-      </label>`
-      }
       <div class="qrs-settings-shortcut">
         <div class="qrs-settings-shortcut-row">
           <span class="qrs-settings-label-title">${escapeHtml(t("shortcut"))}</span>
@@ -1699,16 +1691,6 @@ function initSnip({ empty, openHint, openPanel }) {
       await QRSnipPlatform.shortcut.openSettings?.();
       const label = document.getElementById("qrs-shortcut-label");
       if (label) label.textContent = await getShortcutLabel();
-    });
-    document.getElementById("qrs-setting-autostart")?.addEventListener("change", async (e) => {
-      const box = e.target;
-      try {
-        await QRSnipPlatform.autostart.set(box.checked);
-      } catch (err) {
-        console.error("[QRSnip] autostart change failed:", err);
-        box.checked = !box.checked;
-        showToast(t("setting_autostart_failed"), "error");
-      }
     });
   }
 

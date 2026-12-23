@@ -80,7 +80,7 @@ const QRSnipPlatform = (() => {
     session: {
       async read() {
         const meta = await invoke("session_meta");
-        const data = { openHint: meta.hint ?? undefined, openPanel: meta.panel ?? undefined, returnUrl: "" };
+        const data = { openHint: meta.hint ?? undefined, returnUrl: "" };
         if (meta.hasCapture) data.capturedImage = pixelsToDataUrl(await invoke("session_pixels"));
         return data;
       },
@@ -121,10 +121,8 @@ const QRSnipPlatform = (() => {
       format: formatAccelerator,
     },
 
-    autostart: {
-      isEnabled: () => invoke("autostart_enabled"),
-      set: (enabled) => invoke("set_autostart", { enabled }),
-    },
+    // Settings live in their own window (settings.html), not on top of the screenshot.
+    openSettingsWindow: () => void invoke("open_settings_window"),
 
     openCameraSettings: () => void invoke("open_system_settings", { target: "camera" }),
     openScreenCaptureSettings: () => void invoke("open_system_settings", { target: "screen_capture" }),
