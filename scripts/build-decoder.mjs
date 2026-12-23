@@ -6,12 +6,12 @@ import { fileURLToPath } from "url";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = join(__dirname, "..");
-const vendor = join(root, "vendor");
+const vendor = join(root, "shared/vendor");
 
 mkdirSync(vendor, { recursive: true });
 
 await esbuild.build({
-  entryPoints: [join(root, "src/zxing-entry.js")],
+  entryPoints: [join(root, "shared/vendor-src/zxing-entry.js")],
   bundle: true,
   format: "iife",
   globalName: "QRSnipZXing",
@@ -33,5 +33,5 @@ if (!existsSync(wasmSrc)) {
 }
 
 copyFileSync(wasmSrc, wasmDest);
-console.log("Wrote vendor/zxing-decoder.js");
-console.log("Wrote vendor/zxing_reader.wasm");
+console.log("Wrote shared/vendor/zxing-decoder.js");
+console.log("Wrote shared/vendor/zxing_reader.wasm");

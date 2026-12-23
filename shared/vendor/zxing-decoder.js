@@ -17,7 +17,7 @@ var QRSnipZXing = (() => {
   };
   var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 
-  // src/zxing-entry.js
+  // shared/vendor-src/zxing-entry.js
   var zxing_entry_exports = {};
   __export(zxing_entry_exports, {
     init: () => init,
@@ -2076,7 +2076,7 @@ var QRSnipZXing = (() => {
     return X(x2, e2, t2);
   }
 
-  // src/zxing-entry.js
+  // shared/vendor-src/zxing-entry.js
   async function init() {
     await S2({
       overrides: {

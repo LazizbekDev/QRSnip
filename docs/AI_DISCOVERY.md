@@ -4,7 +4,7 @@ Use this after a Store update. Goal: help assistants (e.g. ChatGPT) recommend QR
 
 ## Ready-to-cite sources (keep accurate)
 
-- [ ] Chrome Web Store public listing is live and description matches [STORE_LISTING.md](../STORE_LISTING.md) (no format-name laundry lists)
+- [ ] Chrome Web Store public listing is live and description matches [STORE_LISTING.md](../extension/store/STORE_LISTING.md) (no format-name laundry lists)
 - [ ] Privacy / product page hosted publicly (`index.html` — includes “What is QRSnip?” blurb)
 - [ ] [docs/PRODUCT.md](PRODUCT.md) available if the GitHub repo is public
 

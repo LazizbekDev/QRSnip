@@ -1,0 +1,140 @@
+# plans.md — QRSnip Desktop (Windows + macOS)
+
+Roadmap for taking QRSnip beyond the browser. Status: **planning**. Owner decisions pending are listed in `HANDOFF.md`.
+
+## 1. Goal
+
+Let people scan any QR code or barcode **anywhere on their screen** — any app, any window, any monitor — with the same privacy guarantees as the extension: offline, no accounts, no telemetry, nothing uploaded.
+
+Success criteria for v1:
+
+- Global hotkey → screen dims → user drags around a code (or auto-scan highlights codes) → result appears in under ~1 second.
+- Installs and runs on Windows 10/11 and macOS 12+ (Apple Silicon + Intel) without the user touching a terminal.
+- Reaches feature parity with the extension's core: snip, auto-scan, drop/paste/open image, camera scan, payload actions (link safety check, Wi-Fi, vCard, iCal, payments, products), history, 14 languages.
+- Downloadable from the GitHub Pages site with clear Windows/macOS buttons.
+
+Non-goals for v1: Linux builds, mobile, cloud sync, accounts, browser integration beyond what the extension already does.
+
+## 2. Proposed approach
+
+### Stack: Tauri 2 (recommended, confirm in Phase 0)
+
+| | Tauri 2 | Electron |
+|---|---|---|
+| Installer size | ~5–15 MB | ~80–150 MB |
+| Reuse of existing JS/WASM decoder + UI | Yes, runs in the system webview | Yes, runs in bundled Chromium |
+| Screen capture | Rust crate (e.g. `xcap`) via a command | `desktopCapturer` (JS) |
+| Global hotkey, tray, autostart | Official plugins | Built-in |
+| Risk | Webview differences (WebKit on macOS, WebView2 on Windows); more Rust to write | Heavy; Chromium bundled per app |
+
+Why Tauri: the product is small and privacy-focused, a ~10 MB download fits that story, and the UI/decoder code is already framework-free HTML/JS. The webview differences matter mainly for `getUserMedia` (camera) and WASM, both of which need to be verified in the spike. **Fallback: Electron** if the spike shows blocking webview issues.
+
+### Code sharing and repo structure
+
+Done (2026-12-23, see `CLAUDE.md` → Repo layout): the repo is split by platform. Everything that works everywhere is in `shared/` (`core/`, `ui/`, `fonts/`, `vendor/`); the browser extension is in `extension/`; the desktop app will live in `desktop/`. Each platform assembles `shared/` + its own folder into its build output (`scripts/build-extension.mjs` does this for the extension; the desktop build gets an equivalent that feeds Tauri's `frontendDist`). Shared files are never copied into a platform folder.
+
+Remaining work is making `shared/` actually platform-neutral. `shared/ui/*`, `shared/vendor-src/zxing-entry.js` and one call in `shared/core/i18n.js` still use `chrome.*` directly. Introduce a small **platform adapter** (`shared/platform/`) exposing `storage.get/set`, `openExternal(url)`, `getCapturedImage()`, `copyToClipboard()`, `saveFile()`, `getVersion()`, `getAssetUrl(path)`. The extension implements it with `chrome.*` (`extension/platform.js`); desktop implements it with Tauri APIs (`desktop/.../platform.js`). `cropper.js` is refactored to call only the adapter.
+
+## 3. Phases
+
+### Phase 0 — Feasibility spike (≈2–4 days)
+
+Deliverable: throwaway `desktop/` Tauri app (loads files straight from `shared/`) proving the risky parts. Answer, and write results into `HANDOFF.md`:
+
+- [ ] Capture primary display and all monitors, including mixed DPI / scaling (Windows 125–200%, macOS Retina). Coordinates must map exactly between capture pixels and overlay.
+- [ ] Fullscreen borderless always-on-top overlay on each monitor that shows the frozen capture and lets the user drag a rectangle.
+- [ ] Global shortcut registers (Windows: `Ctrl+Shift+Q`-style; macOS: `⌥Q` conflicts? choose a default and make it configurable).
+- [ ] `vendor/zxing-decoder.js` + WASM decode works in WebView2 and WKWebView (CSP: `wasm-unsafe-eval` equivalent).
+- [ ] Native `BarcodeDetector` availability in each webview (decoder falls back to ZXing if absent).
+- [ ] `getUserMedia` camera works on both; macOS needs `NSCameraUsageDescription` + entitlement.
+- [ ] macOS **Screen Recording** permission flow: what the user sees, how to detect denial, how to guide them. Note that macOS shows a prompt once and requires an app restart after granting.
+- [ ] Measure: hotkey-to-overlay latency, installer size, idle RAM.
+
+Exit: choose Tauri vs Electron. Write the decision and numbers in `HANDOFF.md`.
+
+### Phase 1 — Platform adapter (≈1 week)
+
+Repo split into `shared/` + `extension/` is already done (see above). Remaining:
+
+- [ ] `shared/platform/` adapter contract + `extension/platform.js` implementation.
+- [ ] Refactor `shared/ui/{cropper,camera,history,settings}.js` and `zxing-entry.js` onto the adapter; no direct `chrome.*` left under `shared/` (including `i18n.js` UI-language detection).
+- [ ] Add a CI/lint check that fails if `chrome.` appears under `shared/` (keeps the boundary honest).
+- [ ] Desktop build script that assembles `shared/` + `desktop/` web assets for Tauri.
+- [ ] Regression pass on the extension (`npm run pack:all`, load `dist/staging-chrome`, manual scan checks in Chrome and Firefox). No store release needed unless user-visible behavior changes.
+
+### Phase 2 — Desktop MVP (≈2–3 weeks)
+
+- [ ] Tray/menu-bar app, runs in background, launch at login (opt-in).
+- [ ] Global hotkey → capture → overlay → snip → decode → result window. Esc cancels.
+- [ ] Multi-monitor and multi-DPI correctness.
+- [ ] Auto-scan highlighting all codes on the captured screen; click a highlight to open its result.
+- [ ] Result view with full payload actions (reuse `payload.js`/`linkcheck.js`). "Open link" uses the system default browser via the opener plugin, after the safety check.
+- [ ] Open/drop/paste image and PDF-derived images; clipboard-image scan (paste a screenshot).
+- [ ] Camera scan.
+- [ ] Local history + settings (app data dir; same clear/export behavior as extension).
+- [ ] i18n in all 14 languages incl. RTL; system-language default.
+- [ ] First-run guide: shows hotkey, requests the macOS Screen Recording permission with an explanation, offers a test scan.
+- [ ] Friendly failure states (permission denied, protected content/DRM window renders black, no code found).
+
+### Phase 3 — Packaging, signing, CI (≈1 week, overlaps Phase 2)
+
+- [ ] GitHub Actions matrix (`windows-latest`, `macos-latest`) building on tag `desktop-vX.Y.Z`, uploading to a GitHub Release (draft until verified).
+- [ ] Artifacts: Windows `.msi` or NSIS `.exe` (x64; add ARM64 later), macOS universal `.dmg` (Apple Silicon + Intel).
+- [ ] macOS: Developer ID signing + notarization (hardened runtime, entitlements for camera). Secrets in Actions only.
+- [ ] Windows: code signing (Azure Trusted Signing or SignPath; decision in `HANDOFF.md`). Until signed, document the SmartScreen "More info → Run anyway" step on the download page.
+- [ ] Publish SHA-256 checksums with each release.
+- [ ] Auto-update (Tauri updater, signed update manifest `latest.json` on Releases) — only if owner approves the disclosed update-check call.
+- [ ] Versioning: desktop uses its own version line (`desktop-v0.1.0` …) independent of the extension's 2.x.
+
+### Phase 4 — GitHub Pages download site (≈2–3 days)
+
+Pages currently serves the repo root (`index.html` privacy policy, `uninstall.html`). The Chrome Web Store links to this URL, so keep it valid.
+
+- [ ] Move the site into `site/` and deploy it with a GitHub Actions Pages workflow (owner must switch Settings → Pages → Source to "GitHub Actions"; keep `/` and `/uninstall.html` URLs identical so the store links don't break).
+- [ ] Add `download.html` (or a new landing at `/` that still links prominently to the privacy policy at a stable path — if `index.html` moves, add a redirect and update the store listing in the same release).
+- [ ] Detect OS from the user agent: primary button for the visitor's OS, plus all-platforms list. Buttons point at the latest GitHub Release assets (resolve `releases/latest` — no server needed).
+- [ ] Show version, file size, SHA-256, "Apple Silicon / Intel" chooser, install notes (Gatekeeper, SmartScreen, Screen Recording permission).
+- [ ] Short feature list + screenshots/GIF of the desktop snip; link to Chrome/Firefox extension stores.
+- [ ] Update the privacy policy to cover the desktop app (no collection; camera/screen-capture use is local; update check if enabled).
+- [ ] Plain, natural-language copy — no keyword lists (see CLAUDE.md rule 3).
+- [ ] Update `uninstall.html` survey and extension welcome/result UI with a "Need to scan outside the browser? Get the desktop app" link (in-extension link only; no tracking params).
+- [ ] Update `extension/store/STORE_LISTING.md` / `docs/PRODUCT.md` to mention the desktop app once it ships (natural wording).
+
+### Phase 5 — Beta and launch (≈2 weeks)
+
+- [ ] Private beta with users who asked for it; smoke-test matrix: Windows 10, Windows 11 (scaled DPI, 2 monitors), macOS Intel, macOS Apple Silicon (Retina + external display).
+- [ ] Fix capture-offset, permission and hotkey-conflict bugs found.
+- [ ] Tag `desktop-v1.0.0`, publish release, flip the download page live.
+- [ ] Announce: extension What's-new note, GitHub README, relevant communities. Update the survey to ask whether desktop solved their problem.
+
+### Later (not scheduled)
+
+- winget and Homebrew cask submissions (needs public repo + stable signed releases).
+- Windows ARM64, Linux AppImage.
+- Scan from a window or from the clipboard automatically; "scan the whole screen" shortcut; CLI mode.
+- Share the decoder engine improvements both ways (extension ↔ desktop) via the shared core.
+
+## 4. Risks and mitigations
+
+| Risk | Impact | Mitigation |
+|---|---|---|
+| macOS Screen Recording permission confuses users (prompt, restart, "app wants to record") | High drop-off at first run | Dedicated first-run step, plain-language explanation that capture stays local, detect denial and deep-link to System Settings |
+| Unsigned binaries trigger SmartScreen / Gatekeeper | Users abandon install | Budget for Apple Developer ID; pick a Windows signing route early; clear install notes meanwhile |
+| Mixed-DPI / multi-monitor coordinate bugs | Wrong crop → no decode | Test on scaled displays in Phase 0; work in physical pixels end-to-end |
+| System webview differences (camera, WASM, BarcodeDetector) | Features break on one OS | Spike first; keep Electron as fallback |
+| Antivirus false positives on a global-hotkey + screen-capture app | Bad reputation | Signing, SHA-256 checksums, open source repo, no network calls except update check |
+| Privacy promise erodes (update checks, crash reports) | Core brand damage | CLAUDE.md rule 1; disclose and gate any network call; no third-party SDKs |
+| Maintaining two products | Slower extension releases | Shared core + adapter; one repo; independent version lines |
+| Store policy: extension promoting an external download | Chrome Web Store review | Keep the in-extension link as a plain, non-intrusive text link to the project site; check current policy before release |
+
+## 5. Rough timeline
+
+Solo, part-time estimate: Phase 0 → 1 week, Phases 1–3 → ~4–5 weeks, Phase 4 → 3 days, Phase 5 → 2 weeks. Public v1.0 roughly **8 weeks** after spike start, assuming signing decisions are made during Phase 0.
+
+## 6. Definition of done for v1.0
+
+- Signed (or clearly documented unsigned) Windows and macOS installers on a GitHub Release, built by CI from a tag.
+- Download page live on GitHub Pages with OS detection, checksums and install notes.
+- Privacy policy updated; no network calls other than the (optional, disclosed) update check.
+- Manual smoke tests passed on the matrix in Phase 5.
+- `HANDOFF.md` updated with release process, signing setup and known issues.

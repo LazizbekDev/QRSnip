@@ -776,15 +776,15 @@ Productivity
 Primary: English. Add the locale descriptions above under each language in the Dashboard (do not leave the old format-name lists in DE / JA / RU / UZ / ZH).
 
 ## Store listing assets checklist
-- [x] Screenshots (1280×800) in `store-assets/screenshots/`
+- [x] Screenshots (1280×800) in `extension/store/assets/screenshots/`
   1. `01-snip-selection.png` — snip around a QR code
   2. `02-result-open-link.png` — result modal + Open Link
   3. `03-multiformat-codes.png` — multi-format / multiple codes
   4. `04-history-panel.png` — history panel
-- [x] Smaller copies (640×400) in `store-assets/screenshots/640x400/`
-- [x] Store icon: 128×128 PNG (`icons/icon128.png` / `store-assets/store-icon-128.png` from `store-icon-128-brand.png`)
-- [x] Small promo tile 440×280: `store-assets/promo/small-promo-440x280.png` (also `.jpg`; brand-only alt: `small-promo-440x280-brand.png`)
-- [x] Marquee promo tile 1400×560: `store-assets/promo/marquee-promo-1400x560.png` (also `.jpg`)
+- [x] Smaller copies (640×400) in `extension/store/assets/screenshots/640x400/`
+- [x] Store icon: 128×128 PNG (`extension/icons/icon128.png` / `extension/store/assets/store-icon-128.png` from `store-icon-128-brand.png`)
+- [x] Small promo tile 440×280: `extension/store/assets/promo/small-promo-440x280.png` (also `.jpg`; brand-only alt: `small-promo-440x280-brand.png`)
+- [x] Marquee promo tile 1400×560: `extension/store/assets/promo/marquee-promo-1400x560.png` (also `.jpg`)
 - [ ] Privacy policy URL: `https://lazizbekdev.github.io/QRSnip/` (GitHub Pages from this repo, `main` / root). Replace the old misspelled `qrsnipscaneer` URL in the dashboard.
 - [ ] Uninstall survey: `https://lazizbekdev.github.io/QRSnip/uninstall.html` — fill the `FORM` block in `uninstall.html` with the Google Form IDs.
 

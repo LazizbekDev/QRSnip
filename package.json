@@ -5,7 +5,8 @@
   "description": "QRSnip Chrome extension — screen QR & barcode scanner",
   "scripts": {
     "build:decoder": "node scripts/build-decoder.mjs",
-    "check:permissions": "node scripts/check-unused-permissions.mjs",
+    "build:extension": "node scripts/build-extension.mjs",
+    "check:permissions": "node scripts/build-extension.mjs && node scripts/check-unused-permissions.mjs --root dist/staging-chrome",
     "pack": "npm run build:decoder && bash pack.sh",
     "pack:firefox": "npm run build:decoder && bash pack.sh --firefox",
     "pack:all": "npm run build:decoder && bash pack.sh --all"
