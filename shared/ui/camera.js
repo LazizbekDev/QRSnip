@@ -90,7 +90,7 @@ function openCameraScanner({ onResult, onClose }) {
     status.textContent = t(key);
     switchBtn.hidden = true;
     // Only Chromium lets an extension open the site permission page.
-    settingsBtn.hidden = !settings || location.protocol === "moz-extension:";
+    settingsBtn.hidden = !settings || !QRSnipPlatform.openCameraSettings;
     retryBtn.hidden = false;
   }
 
@@ -194,17 +194,13 @@ function openCameraScanner({ onResult, onClose }) {
     if (e.target === root) close();
   });
   retryBtn.addEventListener("click", () => void start(null));
-  settingsBtn.addEventListener("click", () => {
-    chrome.tabs.create({
-      url: `chrome://settings/content/siteDetails?site=${encodeURIComponent(location.origin)}`,
-    });
-  });
+  settingsBtn.addEventListener("click", () => QRSnipPlatform.openCameraSettings?.());
   switchBtn.addEventListener("click", () => {
     const current = stream?.getVideoTracks()[0]?.getSettings().deviceId;
     const index = cameras.findIndex((c) => c.deviceId === current);
     const next = cameras[(index + 1) % cameras.length];
     if (!next) return;
-    void chrome.storage.local.set({ [CAMERA_DEVICE_KEY]: next.deviceId });
+    void QRSnipPlatform.storage.set({ [CAMERA_DEVICE_KEY]: next.deviceId });
     void start(next.deviceId);
   });
 
@@ -213,7 +209,7 @@ function openCameraScanner({ onResult, onClose }) {
   closeBtn.focus({ preventScroll: true });
 
   const mine = generation;
-  void chrome.storage.local.get(CAMERA_DEVICE_KEY).then((data) => {
+  void QRSnipPlatform.storage.get(CAMERA_DEVICE_KEY).then((data) => {
     if (!closed && mine === generation) void start(data[CAMERA_DEVICE_KEY] || null);
   });
 

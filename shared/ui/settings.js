@@ -30,7 +30,7 @@ const ALLOWED_LANGUAGES = [
  * @returns {Promise<{ autoScanEnabled: boolean, manualSnipEnabled: boolean, language: string }>}
  */
 async function getSettings() {
-  const data = await chrome.storage.local.get(SETTINGS_KEY);
+  const data = await QRSnipPlatform.storage.get(SETTINGS_KEY);
   const raw = data[SETTINGS_KEY];
   if (!raw || typeof raw !== "object") {
     return { ...DEFAULT_SETTINGS };
@@ -48,7 +48,7 @@ async function getSettings() {
  */
 async function setAutoScanEnabled(value) {
   const next = { ...(await getSettings()), autoScanEnabled: Boolean(value) };
-  await chrome.storage.local.set({ [SETTINGS_KEY]: next });
+  await QRSnipPlatform.storage.set({ [SETTINGS_KEY]: next });
   return next;
 }
 
@@ -57,7 +57,7 @@ async function setAutoScanEnabled(value) {
  */
 async function setManualSnipEnabled(value) {
   const next = { ...(await getSettings()), manualSnipEnabled: Boolean(value) };
-  await chrome.storage.local.set({ [SETTINGS_KEY]: next });
+  await QRSnipPlatform.storage.set({ [SETTINGS_KEY]: next });
   return next;
 }
 
@@ -67,6 +67,6 @@ async function setManualSnipEnabled(value) {
 async function setLanguage(value) {
   const language = ALLOWED_LANGUAGES.includes(value) ? value : "auto";
   const next = { ...(await getSettings()), language };
-  await chrome.storage.local.set({ [SETTINGS_KEY]: next });
+  await QRSnipPlatform.storage.set({ [SETTINGS_KEY]: next });
   return next;
 }

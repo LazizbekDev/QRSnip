@@ -1,7 +1,7 @@
 [package]
 name = "qrsnip-desktop"
 version = "0.0.1"
-description = "QRSnip desktop app (Phase 0 spike)"
+description = "QRSnip desktop app"
 edition = "2021"
 license = "ISC"
 
@@ -14,6 +14,8 @@ tauri-build = { version = "2", features = [] }
 
 [dependencies]
 tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
 tauri-plugin-global-shortcut = "2"
+tauri-plugin-opener = "2"
 serde = { version = "1", features = ["derive"] }
 xcap = "0.7"

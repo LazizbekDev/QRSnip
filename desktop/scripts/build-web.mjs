@@ -16,11 +16,24 @@ const OUT = join(DESKTOP, "dist-web");
 
 /** [source relative to repo root, destination inside dist-web]. */
 const LAYOUT = [
+  // desktop-only: scanner page + platform implementation
   ["desktop/web", "."],
+  // shared: platform contract (validates desktop/web/platform.js at startup)
+  ["shared/platform/contract.js", "platform-contract.js"],
+  // shared: core logic
   ["shared/core/decoder.js", "decoder.js"],
-  // The wasm must sit next to the page: zxing-entry.js falls back to a relative path.
+  ["shared/core/payload.js", "payload.js"],
+  ["shared/core/linkcheck.js", "linkcheck.js"],
+  ["shared/core/i18n.js", "i18n.js"],
+  // shared: scanner UI
+  ["shared/ui/cropper.js", "cropper.js"],
+  ["shared/ui/camera.js", "camera.js"],
+  ["shared/ui/history.js", "history.js"],
+  ["shared/ui/settings.js", "settings.js"],
+  ["shared/ui/styles.css", "styles.css"],
+  ["shared/fonts", "fonts"],
+  // shared: bundled decoder; platform.assetUrl() resolves the wasm next to it
   ["shared/vendor", "vendor"],
-  ["shared/vendor/zxing_reader.wasm", "zxing_reader.wasm"],
 ];
 
 rmSync(OUT, { recursive: true, force: true });

@@ -3,18 +3,9 @@
 const HISTORY_KEY = "scanHistory";
 const HISTORY_MAX = 50;
 /** True when running as a Firefox add-on (same codebase ships to both stores). */
-const IS_FIREFOX =
-  typeof chrome !== "undefined" &&
-  typeof chrome.runtime?.getURL === "function" &&
-  chrome.runtime.getURL("").startsWith("moz-extension://");
-const CWS_REVIEW_URL =
-  "https://chromewebstore.google.com/detail/pjecadbnlcipeofmeammkpchfgeagmmg/reviews";
-/**
- * Firefox Add-ons reviews page, e.g. "https://addons.mozilla.org/firefox/addon/<slug>/reviews/".
- * Fill in once the AMO listing is live — while empty, Firefox never asks for a rating.
- */
-const AMO_REVIEW_URL = "https://addons.mozilla.org/firefox/addon/qrsnip-qr-code-barcode-scanner/reviews/";
-const REVIEW_URL = IS_FIREFOX ? AMO_REVIEW_URL : CWS_REVIEW_URL;
+const IS_FIREFOX = QRSnipPlatform.store === "firefox";
+/** Store page to rate the app. Empty (desktop) hides every rating prompt. */
+const REVIEW_URL = QRSnipPlatform.reviewUrl;
 /** Content of the sample code in welcome-demo.png. */
 const WELCOME_DEMO_TEXT = "It works! QRSnip read this QR code.";
 const SUPPORT_URL = "https://www.buymeacoffee.com/lazizcore";
@@ -27,7 +18,7 @@ const SUPPORT_URL = "https://www.buymeacoffee.com/lazizcore";
  * @returns {Promise<HistoryEntry[]>}
  */
 async function getHistory() {
-  const data = await chrome.storage.local.get(HISTORY_KEY);
+  const data = await QRSnipPlatform.storage.get(HISTORY_KEY);
   return Array.isArray(data[HISTORY_KEY]) ? data[HISTORY_KEY] : [];
 }
 
@@ -47,7 +38,7 @@ async function addHistoryEntry({ format, type, raw }) {
     preview,
   };
   const next = [item, ...list.filter((e) => e.raw !== item.raw)].slice(0, HISTORY_MAX);
-  await chrome.storage.local.set({ [HISTORY_KEY]: next });
+  await QRSnipPlatform.storage.set({ [HISTORY_KEY]: next });
   return next;
 }
 
@@ -55,7 +46,7 @@ async function addHistoryEntry({ format, type, raw }) {
  * @returns {Promise<void>}
  */
 async function clearHistory() {
-  await chrome.storage.local.set({ [HISTORY_KEY]: [] });
+  await QRSnipPlatform.storage.set({ [HISTORY_KEY]: [] });
 }
 
 /**
@@ -65,6 +56,6 @@ async function clearHistory() {
 async function removeHistoryEntry(id) {
   const list = await getHistory();
   const next = list.filter((e) => e.id !== id);
-  await chrome.storage.local.set({ [HISTORY_KEY]: next });
+  await QRSnipPlatform.storage.set({ [HISTORY_KEY]: next });
   return next;
 }

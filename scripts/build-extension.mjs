@@ -25,12 +25,15 @@ export const LAYOUT = [
   ["extension/cropper.html", "cropper.html"],
   ["extension/welcome.html", "welcome.html"],
   ["extension/welcome.js", "welcome.js"],
+  ["extension/platform.js", "platform.js"],
   ["extension/welcome-demo.png", "welcome-demo.png"],
   ["extension/_locales", "_locales"],
   ["extension/icons", "icons"],
   // Privacy policy page. Also served by GitHub Pages from the repo root; it has
   // always been bundled and nothing in the extension links to it.
   ["index.html", "index.html"],
+  // shared: platform contract (validates extension/platform.js at startup)
+  ["shared/platform/contract.js", "platform-contract.js"],
   // shared: core logic
   ["shared/core/decoder.js", "decoder.js"],
   ["shared/core/payload.js", "payload.js"],

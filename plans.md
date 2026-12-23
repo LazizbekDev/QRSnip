@@ -1,6 +1,6 @@
 # plans.md — QRSnip Desktop (Windows + macOS)
 
-Roadmap for taking QRSnip beyond the browser. Status: **Phase 0 spike scaffolded** (Tauri 2 chosen by the owner; see `HANDOFF.md` for the manual checklist). Owner decisions pending are listed in `HANDOFF.md`.
+Roadmap for taking QRSnip beyond the browser. Status: **Phase 0 + 1 largely done on macOS** — platform adapter in, overlay prototype running with the shared scanner UI. Windows untested. See `HANDOFF.md` for what is verified. Owner decisions pending are listed in `HANDOFF.md`.
 
 ## 1. Goal
 
@@ -52,27 +52,25 @@ Deliverable: throwaway `desktop/` Tauri app (loads files straight from `shared/`
 
 Exit: choose Tauri vs Electron. Write the decision and numbers in `HANDOFF.md`.
 
-### Phase 1 — Platform adapter (≈1 week)
+### Phase 1 — Platform adapter ✅ (2026-12-23)
 
-Repo split into `shared/` + `extension/` is already done (see above). Remaining:
-
-- [ ] `shared/platform/` adapter contract + `extension/platform.js` implementation.
-- [ ] Refactor `shared/ui/{cropper,camera,history,settings}.js` and `zxing-entry.js` onto the adapter; no direct `chrome.*` left under `shared/` (including `i18n.js` UI-language detection).
-- [ ] Add a CI/lint check that fails if `chrome.` appears under `shared/` (keeps the boundary honest).
-- [ ] Desktop build script that assembles `shared/` + `desktop/` web assets for Tauri.
-- [ ] Regression pass on the extension (`npm run pack:all`, load `dist/staging-chrome`, manual scan checks in Chrome and Firefox). No store release needed unless user-visible behavior changes.
+- [x] `shared/platform/contract.js` + `extension/platform.js` + `desktop/web/platform.js`.
+- [x] `shared/ui/*`, `payload.js`, `i18n.js`, `zxing-entry.js` moved onto the adapter; `npm run check:shared` guards the boundary and runs in `npm run pack`.
+- [x] Desktop build script assembles `shared/` + `desktop/web` (`desktop/scripts/build-web.mjs`).
+- [ ] Manual regression of the extension in real Chrome and Firefox (only smoke-tested in Node so far).
 
 ### Phase 2 — Desktop MVP (≈2–3 weeks)
 
-- [ ] Tray/menu-bar app, runs in background, launch at login (opt-in).
-- [ ] Global hotkey → capture → overlay → snip → decode → result window. Esc cancels.
+- [ ] Tray/menu-bar app, runs in background, launch at login (opt-in). (Today: Dock icon on macOS, no tray; Dock click or Alt+Q starts a scan.)
+- [x] Global hotkey (Alt+Q / ⌥Q) → capture → overlay → snip → decode → result. Esc cancels. *Prototype: confirmed to show the overlay and auto-detect codes on macOS; the rest of the interaction is untested.*
 - [ ] Multi-monitor and multi-DPI correctness.
-- [ ] Auto-scan highlighting all codes on the captured screen; click a highlight to open its result.
-- [ ] Result view with full payload actions (reuse `payload.js`/`linkcheck.js`). "Open link" uses the system default browser via the opener plugin, after the safety check.
+- [x] Auto-scan highlighting all codes on the captured screen (shared UI, confirmed on macOS); [ ] click-through to the result untested.
+- [x] Result view with full payload actions reuses `payload.js`/`linkcheck.js` (links go through `open_external`, files through a native save dialog) — untested end to end.
+- [ ] (original item) Result view with full payload actions. "Open link" uses the system default browser via the opener plugin, after the safety check.
 - [ ] Open/drop/paste image and PDF-derived images; clipboard-image scan (paste a screenshot).
 - [ ] Camera scan.
 - [ ] Local history + settings (app data dir; same clear/export behavior as extension).
-- [ ] i18n in all 14 languages incl. RTL; system-language default.
+- [x] i18n in all 14 languages incl. RTL — same table as the extension, language follows the OS; new `screen_permission` notice translated.
 - [ ] First-run guide: shows hotkey, requests the macOS Screen Recording permission with an explanation, offers a test scan.
 - [ ] Friendly failure states (permission denied, protected content/DRM window renders black, no code found).
 

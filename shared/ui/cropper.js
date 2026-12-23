@@ -4,14 +4,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   const settings = await getSettings();
   initI18n(settings.language);
 
-  const data = await waitForCapturedImage();
+  const data = await QRSnipPlatform.session.read();
   const bgImg = document.getElementById("screenshot-bg");
   const openHint = data.openHint;
   sessionReturnUrl = typeof data.returnUrl === "string" ? data.returnUrl : "";
-
-  if (openHint) {
-    chrome.storage.local.remove(["openHint"]);
-  }
 
   if (!data.capturedImage) {
     // Empty state — explain why (if we know) and allow drop/paste/pick.
@@ -21,7 +17,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     return;
   }
 
-  bgImg.onload = () => {
+  bgImg.onload = async () => {
+    // onload can fire before a large image is decoded; sampling it earlier reads blank pixels.
+    await bgImg.decode().catch(() => {});
     // Protected (DRM) video and some secure surfaces capture as solid black.
     if (isBlankCapture(bgImg)) {
       bgImg.style.display = "none";
@@ -39,8 +37,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   };
   bgImg.src = data.capturedImage;
 
-  // Clear transient capture after load so storage stays lean
-  chrome.storage.local.remove(["capturedImage", "scanSource"]);
+  // The page has the screenshot now; let the platform free its copy.
+  QRSnipPlatform.session.release();
 });
 
 // Notice card presets — module scope so initSnip can use them immediately.
@@ -63,6 +61,7 @@ const NOTICE_REASONS = {
   no_access: { icon: "alert", tone: "warn", eyebrow: "notice_eyebrow_failed", actions: ["retry", "choose"] },
   protected: { icon: "eyeoff", tone: "warn", eyebrow: "notice_eyebrow_blank", actions: ["retry", "choose"] },
   capture_failed: { icon: "alert", tone: "warn", eyebrow: "notice_eyebrow_failed", actions: ["retry", "choose"] },
+  screen_permission: { icon: "lock", tone: "warn", eyebrow: "notice_eyebrow_permission", actions: ["screen_settings", "retry", "choose"] },
   quota: { icon: "expand", tone: "warn", eyebrow: "notice_eyebrow_failed", actions: ["choose", "camera", "back"] },
 };
 
@@ -73,6 +72,8 @@ const ACTION_ICONS = {
   back: `<path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/>`,
   file_settings: `<path d="M12 15a3 3 0 100-6 3 3 0 000 6z"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/>`,
 };
+
+ACTION_ICONS.screen_settings = ACTION_ICONS.file_settings;
 
 /** URL of the page the user was on (for the notice card's host chip). */
 let sessionReturnUrl = "";
@@ -103,26 +104,6 @@ function isBlankCapture(img) {
   } catch (_) {
     return false;
   }
-}
-
-/**
- * Retry briefly if background wrote storage just after tab create (legacy race / slow I/O).
- * @param {number} [attempts]
- * @param {number} [delayMs]
- */
-async function waitForCapturedImage(attempts = 4, delayMs = 120) {
-  let last = { capturedImage: null, scanSource: null, openHint: null };
-  for (let i = 0; i < attempts; i++) {
-    last = await chrome.storage.local.get(["capturedImage", "scanSource", "openHint"]);
-    if (last.capturedImage) return last;
-    if (last.openHint) return last;
-    // Intentional empty session already persisted (no race)
-    if (last.scanSource === "empty") return last;
-    if (i < attempts - 1) {
-      await new Promise((r) => setTimeout(r, delayMs));
-    }
-  }
-  return last;
 }
 
 /** Queued until dock toast exists inside initSnip */
@@ -183,6 +164,7 @@ function initSnip({ empty, openHint }) {
 
   buildOverlay();
   bindGlobalDropPaste();
+  QRSnipPlatform.scannerReady();
   initDecoder().catch((err) => {
     console.error("[QRSnip] Decoder init failed:", err);
     showToast(t("toast_decoder_unavailable"), "error");
@@ -289,11 +271,7 @@ function initSnip({ empty, openHint }) {
   }
 
   function closeWindow() {
-    chrome.runtime.sendMessage({ type: "qrsnip-close" }, () => {
-      if (chrome.runtime.lastError) {
-        window.close();
-      }
-    });
+    void QRSnipPlatform.closeScanner();
   }
 
   function canManualSnip() {
@@ -344,6 +322,7 @@ function initSnip({ empty, openHint }) {
       retry: t("notice_action_retry"),
       back: t("notice_action_back"),
       file_settings: t("notice_action_file_settings"),
+      screen_settings: t("notice_action_screen_settings"),
     };
 
     const buttons = cfg.actions
@@ -397,9 +376,9 @@ function initSnip({ empty, openHint }) {
       if (action === "choose") fileInput.click();
       else if (action === "camera") openCamera();
       else if (action === "back") closeWindow();
-      else if (action === "file_settings") {
-        chrome.tabs.create({ url: `chrome://extensions/?id=${chrome.runtime.id}` });
-      } else if (action === "retry") retryFromNotice(btn);
+      else if (action === "file_settings") QRSnipPlatform.openFileAccessSettings?.();
+      else if (action === "screen_settings") QRSnipPlatform.openScreenCaptureSettings?.();
+      else if (action === "retry") retryFromNotice(btn);
     });
 
     requestAnimationFrame(() => {
@@ -413,9 +392,9 @@ function initSnip({ empty, openHint }) {
   function retryFromNotice(btn) {
     if (btn.classList.contains("qrs-notice-btn--busy")) return;
     btn.classList.add("qrs-notice-btn--busy");
-    chrome.runtime.sendMessage({ type: "qrsnip-retry" }, (res) => {
-      // On success the background reloads this tab with the fresh capture.
-      if (chrome.runtime.lastError || !res?.ok) {
+    void QRSnipPlatform.retryCapture().then((res) => {
+      // On success the platform reloads this page with the fresh capture.
+      if (!res?.ok) {
         btn.classList.remove("qrs-notice-btn--busy");
         showToast(t(res?.reason === "source_gone" ? "notice_source_gone" : "toast_capture_failed"), "error");
       }
@@ -1565,20 +1544,8 @@ function initSnip({ empty, openHint }) {
     }, 220);
   }
 
-  /** Firefox 137+ can open its shortcut manager; extensions can't open about:addons directly. */
-  function canOpenShortcutSettings() {
-    return !IS_FIREFOX || typeof chrome.commands?.openShortcutSettings === "function";
-  }
-
   async function getShortcutLabel() {
-    try {
-      const cmds = await chrome.commands.getAll();
-      const cmd = cmds.find((c) => c.name === "_execute_action");
-      if (cmd?.shortcut) return cmd.shortcut;
-      return t("not_set");
-    } catch (_) {
-      return "Alt+Q";
-    }
+    return (await QRSnipPlatform.shortcut.getLabel()) || t("not_set");
   }
 
   // ─── Settings Panel ────────────────────────────────────────────────────────
@@ -1654,9 +1621,9 @@ function initSnip({ empty, openHint }) {
           <span class="qrs-settings-label-title">${escapeHtml(t("shortcut"))}</span>
           <kbd class="qrs-kbd">${escapeHtml(shortcutLabel)}</kbd>
         </div>
-        ${IS_FIREFOX ? "" : `<p class="qrs-settings-label-hint">${escapeHtml(t("shortcut_hint"))}</p>`}
+        ${QRSnipPlatform.shortcut.showHint ? `<p class="qrs-settings-label-hint">${escapeHtml(t("shortcut_hint"))}</p>` : ""}
         ${
-          canOpenShortcutSettings()
+          QRSnipPlatform.shortcut.openSettings
             ? `<button type="button" class="qrs-btn qrs-btn--ghost qrs-settings-shortcut-btn" id="qrs-open-shortcuts">${escapeHtml(t("set_shortcut"))}</button>`
             : ""
         }
@@ -1702,27 +1669,21 @@ function initSnip({ empty, openHint }) {
     });
     document.getElementById("qrs-setting-language")?.addEventListener("change", async (e) => {
       await setLanguage(e.target.value);
-      // Reload clears in-memory screenshot; re-stash so the page can restore it.
+      // Reload clears the in-memory screenshot; ask the platform to keep the session for the next read.
       const bg = document.getElementById("screenshot-bg");
       const src = bg?.src || "";
-      if (src && bg.style.display !== "none" && !document.body.classList.contains("qrs-empty")) {
-        try {
-          await chrome.storage.local.set({ capturedImage: src });
-        } catch (_) {
-          /* quota — language still applies after reload */
+      try {
+        if (src && bg.style.display !== "none" && !document.body.classList.contains("qrs-empty")) {
+          await QRSnipPlatform.session.preserve({ capturedImage: src });
         }
-      }
-      if (activeNotice) {
-        await chrome.storage.local.set({ openHint: activeNotice, scanSource: "empty" });
+        if (activeNotice) await QRSnipPlatform.session.preserve({ openHint: activeNotice });
+      } catch (_) {
+        /* quota — language still applies after reload */
       }
       location.reload();
     });
     document.getElementById("qrs-open-shortcuts")?.addEventListener("click", () => {
-      if (IS_FIREFOX) {
-        void chrome.commands.openShortcutSettings();
-      } else {
-        chrome.tabs.create({ url: "chrome://extensions/shortcuts" });
-      }
+      QRSnipPlatform.shortcut.openSettings?.();
     });
   }
 

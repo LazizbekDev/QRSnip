@@ -51,7 +51,7 @@ node scripts/build-extension.mjs --target "$TARGET" --out "$TMP"
 RUNTIME_FILES=(
   manifest.json background.js cropper.html cropper.js decoder.js linkcheck.js
   payload.js camera.js history.js settings.js i18n.js styles.css index.html
-  welcome.html welcome.js welcome-demo.png
+  welcome.html welcome.js welcome-demo.png platform.js platform-contract.js
 )
 LOCALES=(en ja zh_CN ru de uz hi id th fr es ar fa vi)
 

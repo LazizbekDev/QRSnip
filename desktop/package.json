@@ -2,7 +2,7 @@
   "name": "qrsnip-desktop",
   "version": "0.0.1",
   "private": true,
-  "description": "QRSnip desktop app (Windows + macOS) — Phase 0 feasibility spike",
+  "description": "QRSnip desktop app (Windows + macOS)",
   "scripts": {
     "build:web": "node scripts/build-web.mjs",
     "dev": "npm run build:web && tauri dev",

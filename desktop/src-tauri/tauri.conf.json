@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "QRSnip Desktop",
+  "productName": "QRSnip",
   "version": "0.0.1",
   "identifier": "io.github.lazizbekdev.qrsnip",
   "build": {
@@ -8,11 +8,9 @@
   },
   "app": {
     "withGlobalTauri": true,
-    "windows": [
-      { "title": "QRSnip — Phase 0 spike", "width": 1000, "height": 720 }
-    ],
+    "windows": [],
     "security": {
-      "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' ipc: http://ipc.localhost"
+      "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src 'self' ipc: http://ipc.localhost"
     }
   },
   "bundle": {

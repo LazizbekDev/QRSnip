@@ -7,9 +7,10 @@
     "build:decoder": "node scripts/build-decoder.mjs",
     "build:extension": "node scripts/build-extension.mjs",
     "check:permissions": "node scripts/build-extension.mjs && node scripts/check-unused-permissions.mjs --root dist/staging-chrome",
-    "pack": "npm run build:decoder && bash pack.sh",
-    "pack:firefox": "npm run build:decoder && bash pack.sh --firefox",
-    "pack:all": "npm run build:decoder && bash pack.sh --all"
+    "check:shared": "node scripts/check-shared-purity.mjs",
+    "pack": "npm run check:shared && npm run build:decoder && bash pack.sh",
+    "pack:firefox": "npm run check:shared && npm run build:decoder && bash pack.sh --firefox",
+    "pack:all": "npm run check:shared && npm run build:decoder && bash pack.sh --all"
   },
   "repository": {
     "type": "git",

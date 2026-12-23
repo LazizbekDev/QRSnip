@@ -16,24 +16,19 @@ Decision (2026-12-23): build **desktop apps for Windows and macOS**, distributed
 - Last commit: `9031139 Release 2.8.0`.
 - Untracked in working tree: two `store-assets/Gemini_Generated_Image_*.jpeg` files (promo experiments; not committed, not needed for desktop).
 - **Repo restructured (2026-12-23, uncommitted):** shared code → `shared/`, extension-only → `extension/`, store listing/assets → `extension/store/`, brand sources → `shared/brand/`. New `scripts/build-extension.mjs` assembles the flat extension; `pack.sh` uses it. Verified: `npm run pack:all` succeeds and the Chrome staging output is byte-identical to the pre-move build (39 files) except one comment line in the regenerated `zxing-decoder.js` (new source path). `npm run check:permissions` passes.
-- **Desktop Phase 0 spike scaffolded (Tauri 2, owner chose Tauri on 2026-12-23).** `desktop/` builds and launches on macOS arm64 (Rust 1.100 installed via rustup, minimal profile). It lists monitors, captures one as raw RGBA via `xcap`, decodes it with the shared `decoder.js`, and registers `CommandOrControl+Shift+Q`. **Not yet verified by a human:** the spike is a manual test — see checklist below.
+- **Platform adapter done (2026-12-23).** `shared/` no longer touches `chrome.*`; hosts implement `QRSnipPlatform` (`extension/platform.js`, `desktop/web/platform.js`). `npm run check:shared` enforces it. Extension verified by: `npm run pack:all`, `check:permissions`, a Node smoke test of `extension/platform.js` against a stub `chrome`. **Not re-tested in a real browser — do a manual scan in Chrome and Firefox before releasing the extension.** The adapter refactor changed shared UI code (cropper, camera, history, settings, payload, i18n), so the next store release carries that risk.
+- **Desktop overlay prototype works on macOS arm64** (verified by screenshot on this Mac): launching the app captures the monitor under the cursor, covers it (menu bar and Dock included) with the shared scanner UI, and auto-scan found a QR code in another app (Preview). Hotkey is **Alt+Q / ⌥Q** (same as the extension). Capture ≈ 400 ms in a debug build. English UI shown; language follows the OS.
+- **Fixed on the way:** `isBlankCapture` could sample an undecoded image (now awaits `decode()` in `cropper.js`; harmless for the extension). Blob-URL screenshots rendered blank in WKWebView → desktop passes a data URL.
+- **Not verified by anyone yet** (I could not click or type: macOS Accessibility is not granted to automation): tap-a-code → result modal; copy; open link in the system browser; saving .vcf/.ics through the native dialog; Esc/× closing and focus returning to the previous app; pressing Alt+Q while the app runs; History/Settings panels; camera (needs a bundled build with Info.plist); language switch reload; Retry after the permission notice; any Windows behaviour; multi-monitor and mixed DPI.
 - GitHub Pages currently serves `index.html` (privacy policy) and `uninstall.html` from `main` / root at `https://lazizbekdev.github.io/QRSnip/`. No download page yet.
 - Open store checklist items from `STORE_LISTING.md`: privacy-policy URL in the Chrome dashboard (old misspelled URL still to be replaced), and the `FORM` block in `uninstall.html` needs Google Form IDs.
 
 ## Next step
 
-Run the Phase 0 checks from `plans.md` with `cd desktop && npm run dev` and record results here:
-
-- [ ] macOS: first capture triggers the Screen Recording prompt; note exactly what happens, whether a restart is needed, and what the app sees if denied (error text from `capture_monitor`).
-- [ ] Open a QR code somewhere (another app), press the hotkey or the button: does it decode? Timings shown on screen (capture+IPC ms, decode ms).
-- [ ] Is native `BarcodeDetector` present in WKWebView / WebView2? (shown in the env panel)
-- [ ] `getUserMedia` present? (env panel) — actual camera test comes next.
-- [ ] Retina / scaled display: does captured width equal monitor width × scale? (env panel lists both)
-- [ ] Multi-monitor: capture index 1.
-- [ ] Windows: repeat everything (not possible from this Mac — needs a Windows machine or a CI job).
-- [ ] Decision: Tauri confirmed or fall back to Electron. Record numbers (installer size via `npm run build`, idle RAM).
-
-After that: Phase 0 overlay prototype (fullscreen borderless window with the frozen capture and drag-select), then Phase 1.
+1. Manual test on this Mac (`cd desktop && npm run dev`; Esc or × closes the overlay): work through the "Not verified" list above and note what breaks. Open a QR on screen first (e.g. `open extension/welcome-demo.png`).
+2. Manual test of the extension in Chrome (`npm run build:extension`, load `dist/staging-chrome`) and Firefox, because shared UI code changed.
+3. Windows: build and test the same flow (needs a Windows machine or a `windows-latest` CI job). Expect surprises in overlay placement (DPI), always-on-top and fullscreen.
+4. Then Phase 2 items from `plans.md`: tray / menu-bar presence with Quit and "Scan now", launch at login, a settings window with hotkey rebinding, first-run guide incl. the Screen Recording explanation, "Scan from clipboard", bundled `.dmg`/installer build.
 
 ## Open questions / decisions needed from the owner
 
@@ -53,8 +48,9 @@ After that: Phase 0 overlay prototype (fullscreen borderless window with the fro
 - `index.html` (privacy policy) is served by GitHub Pages from the repo root and is also bundled in the extension zip although nothing links to it — candidate for removal from the zip.
 - `package.json` version is stale (2.2.0); `extension/manifest.json` is the version source of truth.
 - Desktop must preserve the privacy promise: no analytics, no uploads. Only permitted outbound call is an optional update check.
+- The old global hotkey in the first spike (⌘⇧Q) is macOS Log Out — never use it.
 - Chrome install stats include ~24/day bot installs from Romania (since 2026-10-30) — ignore when evaluating demand for desktop.
 
 ## Session log
 
-- **2026-12-23** — Branches: `restructure-shared-extension` (repo split) → `desktop-phase0-spike`. Scaffolded `desktop/` (Tauri 2 + xcap + global-shortcut). Decided to build Windows/macOS desktop apps (GitHub Pages downloads). Created `CLAUDE.md`, `HANDOFF.md`, `plans.md`. Restructured the repo into `shared/` + `extension/`, added `scripts/build-extension.mjs`, updated `pack.sh`/`package.json`; build output verified unchanged.
+- **2026-12-23** — Branches: `restructure-shared-extension` (repo split) → `desktop-phase0-spike` (Tauri scaffold, then platform adapter + overlay). Decided to build Windows/macOS desktop apps (GitHub Pages downloads). Created `CLAUDE.md`, `HANDOFF.md`, `plans.md`. Restructured the repo into `shared/` + `extension/`, added `scripts/build-extension.mjs`, updated `pack.sh`/`package.json`; build output verified unchanged.

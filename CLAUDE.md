@@ -23,6 +23,7 @@ Rule: code that works on **every** platform lives in `shared/`; anything specifi
 ```
 QRSnip/
 ├── shared/                  # platform-independent — used by extension AND desktop
+│   ├── platform/            #   contract.js — the interface every host implements (QRSnipPlatform)
 │   ├── core/                #   decoder.js  payload.js  linkcheck.js  i18n.js
 │   ├── ui/                  #   cropper.js  camera.js  history.js  settings.js  styles.css
 │   ├── fonts/               #   IBM Plex (bundled, no web-font requests)
@@ -31,14 +32,15 @@ QRSnip/
 │   └── brand/               #   logo sources (svg/png) for icons and store art
 ├── extension/               # browser extension only (Chrome + Firefox, MV3)
 │   ├── manifest.json  background.js  cropper.html  welcome.{html,js}  welcome-demo.png
+│   ├── platform.js          #   QRSnipPlatform for browsers (the only shared-facing chrome.* user)
 │   ├── _locales/            #   manifest/store strings (14 languages)
 │   ├── icons/               #   16/48/128 PNG shipped in the zip
 │   └── store/               #   STORE_LISTING.md + assets/ (screenshots, promo) — not shipped
-├── desktop/                 # Windows + macOS app (Tauri 2) — Phase 0 spike, see plans.md
-│   ├── web/                 #   desktop-only frontend (spike.html/js); shared files are added at build time
+├── desktop/                 # Windows + macOS app (Tauri 2), see plans.md
+│   ├── web/                 #   scanner.html + platform.js (QRSnipPlatform for the desktop)
 │   ├── scripts/build-web.mjs#   assembles web/ + shared/ → dist-web/ (git-ignored)
-│   └── src-tauri/           #   Rust: screen capture (xcap), global hotkey
-├── scripts/                 # build tooling (build-extension, build-decoder, permission check)
+│   └── src-tauri/           #   Rust: capture.rs (xcap), overlay.rs (window), session.rs, system.rs, platform_native.rs
+├── scripts/                 # build tooling (build-extension, build-decoder, permission + shared-purity checks)
 ├── docs/                    # product brief and discovery copy
 ├── index.html, uninstall.html   # GitHub Pages site (privacy policy + uninstall survey)
 ├── pack.sh                  # zips the assembled extension for the stores
@@ -50,7 +52,8 @@ How the pieces fit:
 
 - **The extension zip is flat** (stores need `manifest.json` at the root and the HTML pages load scripts by bare filename). `scripts/build-extension.mjs` assembles `extension/` + `shared/` into `dist/staging-<target>/` using the `LAYOUT` table at the top of the script. Source HTML such as `extension/cropper.html` therefore refers to `decoder.js`, `styles.css`, … which only resolve in the assembled output. **Edit sources in `shared/` or `extension/`, never in `dist/`.**
 - **To add a runtime file:** put it in the right folder, add a row to `LAYOUT` in `scripts/build-extension.mjs`, and add its flat name to `RUNTIME_FILES` in `pack.sh` (that list is an independent allowlist; the pack fails if the two disagree).
-- **Shared code still calls `chrome.*` directly** (`settings.js`, `history.js`, `cropper.js`, `camera.js`, `zxing-entry.js`, and one language-detection call in `i18n.js`). Phase 1 in `plans.md` replaces these with a platform adapter so the desktop app can reuse them. Until then, do not add new `chrome.*` calls anywhere in `shared/` — route them through the adapter once it exists.
+- **`shared/` never talks to a host directly.** Storage, the screenshot session, closing the scanner, retry, opening links, saving files, language, asset URLs and the shortcut all go through `window.QRSnipPlatform` (contract in `shared/platform/contract.js`, which also validates the implementation at startup). Each platform ships its own `platform.js` loaded **before** any shared script: `extension/platform.js` (chrome.*) and `desktop/web/platform.js` (Tauri commands). To need something new from the host, add it to the contract and to **every** implementation. `npm run check:shared` (run automatically by `npm run pack`) fails if `chrome.*`, `browser.*` or Tauri APIs appear under `shared/`.
+- **Desktop flow:** hotkey (Alt+Q / ⌥Q) → Rust captures the monitor under the cursor → one borderless always-on-top overlay window (`overlay.rs`) covers exactly that monitor and loads `scanner.html` → the shared scanner UI runs on the frozen screenshot, identical to the extension. Rust keeps the screenshot in `session.rs` until the overlay closes. macOS lacking Screen Recording permission produces the `screen_permission` notice (translated in all 14 languages in `i18n.js`).
 - **GitHub Pages** serves the repo root, so `index.html` (privacy policy, linked from the Chrome Web Store) and `uninstall.html` must stay at the root until the site moves to a deployed `site/` folder (Phase 4). `index.html` is also bundled into the extension zip (historical; nothing links to it).
 - Generated, committed on purpose: `shared/vendor/*` so store packs work without a rebuild. Regenerate with `npm run build:decoder`.
 
@@ -60,6 +63,7 @@ How the pieces fit:
 npm install
 npm run build:decoder      # rebuild shared/vendor/ (zxing bundle + wasm)
 npm run build:extension    # assemble dist/staging-chrome  ← "Load unpacked" this folder
+npm run check:shared       # fail if shared/ uses chrome.*/Tauri APIs directly
 npm run pack               # dist/qrsnip-chrome-store.zip
 npm run pack:firefox       # dist/qrsnip-firefox.zip (+ AMO source zip)
 npm run pack:all
@@ -67,11 +71,13 @@ npm run check:permissions  # builds, then audits manifest permissions against th
 
 # Desktop (needs Rust: https://rustup.rs; run inside desktop/)
 cd desktop && npm install
-npm run dev                # assemble web assets, build and launch the Tauri app
+npm run dev                # assemble web assets, build and launch the Tauri app (scans once on start)
 npm run build              # release bundle (unsigned until Phase 3)
 ```
 
 **Developing the extension:** run `npm run build:extension`, then in `chrome://extensions` (Developer mode) → Load unpacked → select `dist/staging-chrome`. Re-run the build after each change and click reload. (The repo root is no longer loadable directly.)
+
+**Desktop caveats:** the desktop dev binary is unbundled, so macOS attributes Screen Recording/Camera permission to the parent app (terminal/VS Code). Hotkey is global — never use ⌘⇧Q (macOS Log Out). Large `blob:` image URLs rendered blank in WKWebView; the platform hands the scanner a data URL instead (see `desktop/web/platform.js`).
 
 There is no test suite yet. Verify by scanning real codes in the loaded extension. For pure logic (payload parsing, link checks) prefer adding a Node test next to it.
 
@@ -82,7 +88,7 @@ There is no test suite yet. Verify by scanning real codes in the loaded extensio
 3. **Chrome Web Store "Yellow Argon" (keyword spam):** never paste long comma-separated lists of barcode formats, payment systems (UPI, PIX, SEPA, PromptPay, …) or standards into any store description in any locale. Use natural language ("QR codes and common barcodes", "payment QR codes from banks and wallets"). This got 2.7.0 rejected. Same discipline applies to the desktop download page and any app-store listing.
 4. **Keep permissions minimal.** Don't add `<all_urls>` or new host permissions to the extension. Run `npm run check:permissions` after touching `extension/manifest.json`.
 5. **Firefox parity:** extension changes must keep working for Firefox (`IS_FIREFOX` branches in `extension/background.js`; `pack.sh` rewrites the manifest). The Firefox add-on id `qrsnip@lazizbekdev.github.io` must never change.
-6. **i18n:** every user-visible string goes through `i18n.js` (and `extension/_locales` for manifest strings) in all 14 languages. Untranslated keys must fall back to English, not show raw keys.
+6. **i18n:** every user-visible string goes through `shared/core/i18n.js` (and `extension/_locales` for manifest strings) in all 14 languages — the desktop app uses the same table and follows the OS language. Untranslated keys must fall back to English, not show raw keys.
 7. **Version bumps:** bump the version in `extension/manifest.json`, add "What's new" to `extension/store/STORE_LISTING.md`, then pack. (`package.json` version is stale at 2.2.0 and is not the source of truth.)
 8. Don't commit secrets, signing certificates, Apple/Windows credentials, or `.env` files. Signing material lives in GitHub Actions secrets only.
 

@@ -8,8 +8,9 @@ export async function init() {
     overrides: {
       locateFile: (path) => {
         if (path.endsWith(".wasm")) {
-          if (typeof chrome !== "undefined" && chrome.runtime?.getURL) {
-            return chrome.runtime.getURL("vendor/zxing_reader.wasm");
+          // The host knows where bundled assets live (extension URL, app asset, …).
+          if (typeof QRSnipPlatform !== "undefined") {
+            return QRSnipPlatform.assetUrl("vendor/zxing_reader.wasm");
           }
           return path;
         }

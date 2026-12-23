@@ -340,24 +340,18 @@ async function runPrimaryAction(action) {
       return "copied";
     case "open":
     case "maps":
-      window.open(value, "_blank", "noopener");
-      return "opened";
     case "mailto":
     case "tel":
     case "sms":
-      window.location.href = value;
+      QRSnipPlatform.openExternal(value);
       return "opened";
     case "download": {
-      const blob = new Blob([value], { type: `${action.mime || "text/plain"};charset=utf-8` });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = action.filename || "qrsnip.txt";
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 4000);
-      return "saved";
+      const saved = await QRSnipPlatform.saveFile({
+        filename: action.filename || "qrsnip.txt",
+        mime: action.mime || "text/plain",
+        text: value,
+      });
+      return saved ? "saved" : "none";
     }
     default:
       return "none";
