@@ -193,6 +193,13 @@ const QRSNIP_STRINGS = {
     rate_firefox: "Rate on Firefox Add-ons",
     support_coffee: 'Buy me a coffee',
     dismiss: 'Dismiss',
+    // Desktop app wording: same screens, no "browser" or "extension".
+    "lang_auto.desktop": "Auto (system)",
+    "setting_language_hint.desktop": "Auto uses your system language",
+    "camera_denied.desktop": "Camera access is blocked. Allow it in your system settings, then try again.",
+    "notice_capture_failed_title.desktop": "QRSnip couldn't capture the screen",
+    "notice_capture_failed_body.desktop": "Something went wrong while taking the screenshot. Give it a second and try again.",
+    "support_hint.desktop": "Buy the developer a coffee — thank you!",
   },
   ja: {
     welcome_title: "QRSnip の準備ができました",
@@ -383,6 +390,13 @@ const QRSNIP_STRINGS = {
     rate_firefox: "Firefox Add-ons で評価",
     support_coffee: 'コーヒーをおごる',
     dismiss: '閉じる',
+    // Desktop app wording: same screens, no "browser" or "extension".
+    "lang_auto.desktop": "自動（システム）",
+    "setting_language_hint.desktop": "自動の場合はシステムの言語を使用します",
+    "camera_denied.desktop": "カメラへのアクセスがブロックされています。システム設定で許可してから、もう一度お試しください。",
+    "notice_capture_failed_title.desktop": "画面をキャプチャできませんでした",
+    "notice_capture_failed_body.desktop": "スクリーンショットの取得中に問題が発生しました。少し待ってからもう一度お試しください。",
+    "support_hint.desktop": "開発者にコーヒーをごちそうしてください。ありがとうございます！",
   },
   zh: {
     welcome_title: "QRSnip 已就绪",
@@ -573,6 +587,13 @@ const QRSNIP_STRINGS = {
     rate_firefox: "在 Firefox 附加组件中评分",
     support_coffee: '请我喝杯咖啡',
     dismiss: '关闭',
+    // Desktop app wording: same screens, no "browser" or "extension".
+    "lang_auto.desktop": "自动（系统）",
+    "setting_language_hint.desktop": "“自动”将使用系统语言",
+    "camera_denied.desktop": "摄像头访问被阻止。请在系统设置中允许，然后重试。",
+    "notice_capture_failed_title.desktop": "QRSnip 无法截取屏幕",
+    "notice_capture_failed_body.desktop": "截图时出了点问题。稍等片刻后重试。",
+    "support_hint.desktop": "请开发者喝杯咖啡——谢谢！",
   },
   ru: {
     welcome_title: "QRSnip готов к работе",
@@ -763,6 +784,13 @@ const QRSNIP_STRINGS = {
     rate_firefox: "Оценить в Firefox Add-ons",
     support_coffee: 'Угостить кофе',
     dismiss: 'Закрыть',
+    // Desktop app wording: same screens, no "browser" or "extension".
+    "lang_auto.desktop": "Авто (система)",
+    "setting_language_hint.desktop": "Авто использует язык системы",
+    "camera_denied.desktop": "Доступ к камере заблокирован. Разрешите его в настройках системы и повторите попытку.",
+    "notice_capture_failed_title.desktop": "QRSnip не удалось захватить экран",
+    "notice_capture_failed_body.desktop": "При создании снимка экрана что-то пошло не так. Подождите секунду и повторите попытку.",
+    "support_hint.desktop": "Угостите разработчика кофе — спасибо!",
   },
   de: {
     welcome_title: "QRSnip ist bereit",
@@ -953,6 +981,13 @@ const QRSNIP_STRINGS = {
     rate_firefox: "Auf Firefox Add-ons bewerten",
     support_coffee: 'Einen Kaffee spendieren',
     dismiss: 'Schließen',
+    // Desktop app wording: same screens, no "browser" or "extension".
+    "lang_auto.desktop": "Auto (System)",
+    "setting_language_hint.desktop": "Auto nutzt die Systemsprache",
+    "camera_denied.desktop": "Der Kamerazugriff ist blockiert. Erlauben Sie ihn in den Systemeinstellungen und versuchen Sie es erneut.",
+    "notice_capture_failed_title.desktop": "QRSnip konnte den Bildschirm nicht erfassen",
+    "notice_capture_failed_body.desktop": "Beim Erstellen des Screenshots ist etwas schiefgegangen. Warten Sie kurz und versuchen Sie es erneut.",
+    "support_hint.desktop": "Spendieren Sie dem Entwickler einen Kaffee – danke!",
   },
   uz: {
     welcome_title: "QRSnip tayyor",
@@ -1143,6 +1178,13 @@ const QRSNIP_STRINGS = {
     rate_firefox: "Firefox Add-ons'da baholash",
     support_coffee: 'Qahva olib bering',
     dismiss: 'Yopish',
+    // Desktop app wording: same screens, no "browser" or "extension".
+    "lang_auto.desktop": "Avto (tizim)",
+    "setting_language_hint.desktop": "Avto tizim tilidan foydalanadi",
+    "camera_denied.desktop": "Kameraga kirish bloklangan. Tizim sozlamalarida ruxsat bering va qayta urinib ko'ring.",
+    "notice_capture_failed_title.desktop": "QRSnip ekranni rasmga ola olmadi",
+    "notice_capture_failed_body.desktop": "Skrinshot olishda xatolik yuz berdi. Bir soniya kutib, qayta urinib ko'ring.",
+    "support_hint.desktop": "Dasturchiga bir piyola qahva sovg'a qiling — rahmat!",
   },
   hi: {
     welcome_title: "QRSnip तैयार है",
@@ -1333,6 +1375,13 @@ const QRSNIP_STRINGS = {
     rate_firefox: "Firefox Add-ons पर रेटिंग दें",
     support_coffee: 'मुझे कॉफ़ी खिलाएँ',
     dismiss: 'बंद करें',
+    // Desktop app wording: same screens, no "browser" or "extension".
+    "lang_auto.desktop": "स्वचालित (सिस्टम)",
+    "setting_language_hint.desktop": "स्वचालित आपके सिस्टम की भाषा का उपयोग करता है",
+    "camera_denied.desktop": "कैमरा एक्सेस ब्लॉक है। सिस्टम सेटिंग्स में अनुमति दें, फिर दोबारा कोशिश करें।",
+    "notice_capture_failed_title.desktop": "QRSnip स्क्रीन कैप्चर नहीं कर सका",
+    "notice_capture_failed_body.desktop": "स्क्रीनशॉट लेते समय कुछ गड़बड़ हो गई। एक पल रुकें और फिर कोशिश करें।",
+    "support_hint.desktop": "डेवलपर को एक कॉफ़ी पिलाएं — धन्यवाद!",
   },
   id: {
     welcome_title: "QRSnip siap digunakan",
@@ -1523,6 +1572,13 @@ const QRSNIP_STRINGS = {
     rate_firefox: "Beri nilai di Firefox Add-ons",
     support_coffee: 'Belikan saya kopi',
     dismiss: 'Tutup',
+    // Desktop app wording: same screens, no "browser" or "extension".
+    "lang_auto.desktop": "Otomatis (sistem)",
+    "setting_language_hint.desktop": "Otomatis memakai bahasa sistem Anda",
+    "camera_denied.desktop": "Akses kamera diblokir. Izinkan di pengaturan sistem, lalu coba lagi.",
+    "notice_capture_failed_title.desktop": "QRSnip tidak dapat menangkap layar",
+    "notice_capture_failed_body.desktop": "Terjadi masalah saat mengambil tangkapan layar. Tunggu sebentar lalu coba lagi.",
+    "support_hint.desktop": "Traktir pengembang secangkir kopi — terima kasih!",
   },
   th: {
     welcome_title: "QRSnip พร้อมใช้งานแล้ว",
@@ -1713,6 +1769,13 @@ const QRSNIP_STRINGS = {
     rate_firefox: "ให้คะแนนบน Firefox Add-ons",
     support_coffee: 'เลี้ยงกาแฟฉัน',
     dismiss: 'ปิด',
+    // Desktop app wording: same screens, no "browser" or "extension".
+    "lang_auto.desktop": "อัตโนมัติ (ระบบ)",
+    "setting_language_hint.desktop": "อัตโนมัติจะใช้ภาษาของระบบของคุณ",
+    "camera_denied.desktop": "การเข้าถึงกล้องถูกบล็อก โปรดอนุญาตในการตั้งค่าระบบ แล้วลองอีกครั้ง",
+    "notice_capture_failed_title.desktop": "QRSnip จับภาพหน้าจอไม่ได้",
+    "notice_capture_failed_body.desktop": "เกิดข้อผิดพลาดขณะจับภาพหน้าจอ รอสักครู่แล้วลองอีกครั้ง",
+    "support_hint.desktop": "เลี้ยงกาแฟนักพัฒนาสักแก้ว — ขอบคุณ!",
   },
   fr: {
     welcome_title: "QRSnip est prêt",
@@ -1903,6 +1966,13 @@ const QRSNIP_STRINGS = {
     rate_firefox: "Noter sur Firefox Add-ons",
     support_coffee: 'Offrir un café',
     dismiss: 'Fermer',
+    // Desktop app wording: same screens, no "browser" or "extension".
+    "lang_auto.desktop": "Auto (système)",
+    "setting_language_hint.desktop": "Auto utilise la langue du système",
+    "camera_denied.desktop": "L'accès à la caméra est bloqué. Autorisez-le dans les réglages du système, puis réessayez.",
+    "notice_capture_failed_title.desktop": "QRSnip n'a pas pu capturer l'écran",
+    "notice_capture_failed_body.desktop": "Un problème est survenu pendant la capture d'écran. Patientez un instant et réessayez.",
+    "support_hint.desktop": "Offrez un café au développeur — merci !",
   },
   es: {
     welcome_title: "QRSnip está listo",
@@ -2093,6 +2163,13 @@ const QRSNIP_STRINGS = {
     rate_firefox: "Valorar en Firefox Add-ons",
     support_coffee: 'Invítame a un café',
     dismiss: 'Cerrar',
+    // Desktop app wording: same screens, no "browser" or "extension".
+    "lang_auto.desktop": "Auto (sistema)",
+    "setting_language_hint.desktop": "Auto usa el idioma del sistema",
+    "camera_denied.desktop": "El acceso a la cámara está bloqueado. Permítelo en los ajustes del sistema y vuelve a intentarlo.",
+    "notice_capture_failed_title.desktop": "QRSnip no pudo capturar la pantalla",
+    "notice_capture_failed_body.desktop": "Algo salió mal al hacer la captura. Espera un segundo y vuelve a intentarlo.",
+    "support_hint.desktop": "Invita al desarrollador a un café, ¡gracias!",
   },
   ar: {
     welcome_title: "QRSnip جاهز",
@@ -2283,6 +2360,13 @@ const QRSNIP_STRINGS = {
     rate_firefox: "قيّم على إضافات Firefox",
     support_coffee: 'اشترِ لي قهوة',
     dismiss: 'إغلاق',
+    // Desktop app wording: same screens, no "browser" or "extension".
+    "lang_auto.desktop": "تلقائي (النظام)",
+    "setting_language_hint.desktop": "يستخدم الوضع التلقائي لغة النظام",
+    "camera_denied.desktop": "الوصول إلى الكاميرا محظور. اسمح به في إعدادات النظام ثم حاول مرة أخرى.",
+    "notice_capture_failed_title.desktop": "تعذّر على QRSnip التقاط الشاشة",
+    "notice_capture_failed_body.desktop": "حدث خطأ أثناء التقاط لقطة الشاشة. انتظر لحظة ثم حاول مرة أخرى.",
+    "support_hint.desktop": "اشترِ للمطوّر فنجان قهوة — شكرًا لك!",
   },
   fa: {
     welcome_title: "QRSnip آماده است",
@@ -2473,6 +2557,13 @@ const QRSNIP_STRINGS = {
     rate_firefox: "امتیاز در افزونه‌های Firefox",
     support_coffee: 'یک قهوه مهمان کنید',
     dismiss: 'بستن',
+    // Desktop app wording: same screens, no "browser" or "extension".
+    "lang_auto.desktop": "خودکار (سیستم)",
+    "setting_language_hint.desktop": "خودکار از زبان سیستم شما استفاده می‌کند",
+    "camera_denied.desktop": "دسترسی به دوربین مسدود است. در تنظیمات سیستم اجازه دهید و دوباره تلاش کنید.",
+    "notice_capture_failed_title.desktop": "QRSnip نتوانست صفحه را ثبت کند",
+    "notice_capture_failed_body.desktop": "هنگام گرفتن نماگرفت مشکلی پیش آمد. کمی صبر کنید و دوباره تلاش کنید.",
+    "support_hint.desktop": "برای توسعه‌دهنده یک قهوه بخرید — سپاسگزاریم!",
   },
   vi: {
     welcome_title: "QRSnip đã sẵn sàng",
@@ -2663,6 +2754,13 @@ const QRSNIP_STRINGS = {
     rate_firefox: "Đánh giá trên Firefox Add-ons",
     support_coffee: 'Mua cho tôi một cà phê',
     dismiss: 'Đóng',
+    // Desktop app wording: same screens, no "browser" or "extension".
+    "lang_auto.desktop": "Tự động (hệ thống)",
+    "setting_language_hint.desktop": "Tự động dùng ngôn ngữ hệ thống của bạn",
+    "camera_denied.desktop": "Quyền truy cập camera đang bị chặn. Hãy cho phép trong cài đặt hệ thống rồi thử lại.",
+    "notice_capture_failed_title.desktop": "QRSnip không thể chụp màn hình",
+    "notice_capture_failed_body.desktop": "Đã xảy ra lỗi khi chụp màn hình. Chờ một chút rồi thử lại.",
+    "support_hint.desktop": "Mời nhà phát triển một ly cà phê — cảm ơn bạn!",
   },
 };
 
@@ -2746,7 +2844,11 @@ function getLocale() {
  */
 function t(key, vars) {
   const table = QRSNIP_STRINGS[qrsnipLocale] || QRSNIP_STRINGS.en;
-  let str = table[key] || QRSNIP_STRINGS.en[key] || key;
+  // A host can word a few strings differently ("key.desktop"): browser and extension
+  // vocabulary makes no sense in the desktop app.
+  const variant = typeof QRSnipPlatform !== "undefined" ? QRSnipPlatform.stringVariant : "";
+  const hosted = variant ? `${key}.${variant}` : "";
+  let str = (hosted && (table[hosted] || QRSNIP_STRINGS.en[hosted])) || table[key] || QRSNIP_STRINGS.en[key] || key;
   if (vars) {
     for (const [k, v] of Object.entries(vars)) {
       str = str.replace(new RegExp(`\\{${k}\\}`, "g"), String(v));

@@ -43,6 +43,9 @@
  * @property {(() => void)|null} shortcut.openSettings  Null when the user cannot change it from here.
  * @property {boolean} shortcut.showHint  Show the "set it once at chrome://extensions/shortcuts" hint.
  *
+ * @property {string} [stringVariant]  Selects host-specific wording: t("key") prefers "key.<variant>"
+ *   in i18n.js (e.g. "desktop" drops "browser"/"extension" vocabulary). Omit for the default wording.
+ *
  * Optional (undefined when the platform has no such screen):
  * @property {() => void} [openFileAccessSettings]    Extension: "Allow access to file URLs".
  * @property {() => void} [openCameraSettings]        Site/OS camera permission page.

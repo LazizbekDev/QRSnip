@@ -58,6 +58,7 @@ const QRSnipPlatform = (() => {
 
   const platform = {
     store: "desktop",
+    stringVariant: "desktop",
     // No store page to rate; an empty URL hides every rating prompt.
     reviewUrl: "",
 
