@@ -31,6 +31,9 @@ jobs:
       # An unset secret is an *empty string*, and Tauri treats an empty APPLE_CERTIFICATE as a
       # certificate to import (and fails). So the Apple variables are exported only when present.
       HAS_APPLE_CERT: ${{ secrets.APPLE_CERTIFICATE != '' }}
+      # Free fallback: a self-signed certificate (see HANDOFF.md → Signing). Not trusted by Gatekeeper,
+      # but the signature is stable across builds, so macOS keeps Screen Recording/Camera permission after an update.
+      HAS_SELF_CERT: ${{ secrets.MACOS_SELF_SIGNED_CERT != '' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -70,6 +73,31 @@ jobs:
             echo "APPLE_TEAM_ID=$APPLE_TEAM_ID"
           } >> "$GITHUB_ENV"
 
+      - name: Enable stable self-signed macOS signing
+        if: ${{ matrix.os == 'macos-latest' && env.HAS_APPLE_CERT != 'true' && env.HAS_SELF_CERT == 'true' }}
+        env:
+          CERT_P12: ${{ secrets.MACOS_SELF_SIGNED_CERT }}
+          CERT_PASSWORD: ${{ secrets.MACOS_SELF_SIGNED_CERT_PASSWORD }}
+        shell: bash
+        run: |
+          NAME="QRSnip Self-Signed Code Signing"
+          KC="$RUNNER_TEMP/qrsnip-signing.keychain-db"
+          PW="$(uuidgen)"
+          security create-keychain -p "$PW" "$KC"
+          security set-keychain-settings -lut 21600 "$KC"
+          security unlock-keychain -p "$PW" "$KC"
+          echo "$CERT_P12" | base64 --decode > "$RUNNER_TEMP/qrsnip-signing.p12"
+          security import "$RUNNER_TEMP/qrsnip-signing.p12" -k "$KC" -P "$CERT_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$PW" "$KC" > /dev/null
+          EXISTING="$(security list-keychains -d user | sed 's/"//g')"
+          security list-keychains -d user -s "$KC" $EXISTING
+          # Tauri only accepts identities macOS considers valid, so trust this one for code signing.
+          security find-certificate -c "$NAME" -p "$KC" > "$RUNNER_TEMP/qrsnip-signing.pem"
+          sudo security add-trusted-cert -d -r trustRoot -p codeSign -k /Library/Keychains/System.keychain "$RUNNER_TEMP/qrsnip-signing.pem"
+          rm -f "$RUNNER_TEMP/qrsnip-signing.p12"
+          security find-identity -v -p codesigning
+          echo "APPLE_SIGNING_IDENTITY=$NAME" >> "$GITHUB_ENV"
+
       - uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -81,3 +109,16 @@ jobs:
           releaseDraft: true
           prerelease: true
           args: ${{ matrix.args }}
+
+      # The identity must anchor to a certificate, not to the code hash: with an ad-hoc signature
+      # (cdhash) macOS forgets the Screen Recording permission after every update.
+      - name: Check the macOS signature is stable
+        if: ${{ matrix.os == 'macos-latest' }}
+        shell: bash
+        run: |
+          APP="$(find desktop/src-tauri/target -name 'QRSnip.app' -path '*bundle/macos*' -prune | head -1)"
+          echo "App: $APP"
+          codesign -d -r- "$APP" 2>&1 | tee "$RUNNER_TEMP/dr.txt"
+          if grep -q cdhash "$RUNNER_TEMP/dr.txt"; then
+            echo "::warning::The macOS app is signed ad hoc; users will be asked for permissions again after every update."
+          fi
