@@ -1,23 +1,96 @@
-/* Camera window: the shared camera scanner fills an ordinary window.
- * There is no screenshot, overlay or dock behind it, so none of that may show. */
+/* Camera window: the shared camera scanner as a proper app window, styled like the
+ * guide and Settings windows. No screenshot, overlay or dock exists behind it. */
 
 [data-window="camera"] body {
   margin: 0;
   min-height: 100vh;
-  background: #0c1014;
   overflow: hidden;
+  background: #0d1116;
+  color: #e8edf3;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  cursor: default;
+}
+/* The same faint glow as the other windows. */
+[data-window="camera"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(90% 45% at 50% -8%, rgba(45, 212, 191, 0.11), transparent 70%);
+  pointer-events: none;
 }
 [data-window="camera"] #screenshot-bg,
 [data-window="camera"] #qrs-overlay { display: none !important; }
 
-/* The card becomes the window content instead of a dialog over a dimmed screen. */
-[data-window="camera"] #qrs-camera { background: #0c1014; }
+/* The card is the window content, not a dialog over a dimmed screen. */
+[data-window="camera"] #qrs-camera {
+  align-items: flex-start;
+  justify-content: stretch;
+  background: transparent;
+  z-index: 1;
+}
 [data-window="camera"] .qrs-camera-card {
+  box-sizing: border-box;
   width: 100%;
+  height: auto;
   max-height: none;
-  height: 100%;
+  overflow: visible;
+  padding: 0 28px 26px;
   border: 0;
   border-radius: 0;
   background: transparent;
   box-shadow: none;
 }
+
+/* Header: large left-aligned title; the native window buttons replace ×. */
+[data-window="camera"] .qrs-camera-head { justify-content: flex-start; padding: 26px 0 18px; }
+.is-mac[data-window="camera"] .qrs-camera-head { padding-top: 54px; }
+[data-window="camera"] .qrs-camera-title {
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -0.018em;
+  line-height: 1.2;
+}
+[data-window="camera"] .qrs-camera-close { display: none; }
+
+/* Viewfinder */
+[data-window="camera"] .qrs-camera-view {
+  width: 100%;
+  max-height: none;
+  aspect-ratio: 4 / 3;
+  border-radius: 14px;
+  background: #05080b;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.09), 0 18px 44px rgba(0, 0, 0, 0.5);
+}
+/* Corner marks instead of a full box; the area outside is dimmed to focus on the code. */
+[data-window="camera"] .qrs-camera-frame {
+  --mark: #5eead4;
+  --len: 26px;
+  --w: 3px;
+  inset: 14% 25%;
+  border: 0;
+  border-radius: 0;
+  background:
+    linear-gradient(var(--mark), var(--mark)) top left / var(--len) var(--w),
+    linear-gradient(var(--mark), var(--mark)) top left / var(--w) var(--len),
+    linear-gradient(var(--mark), var(--mark)) top right / var(--len) var(--w),
+    linear-gradient(var(--mark), var(--mark)) top right / var(--w) var(--len),
+    linear-gradient(var(--mark), var(--mark)) bottom left / var(--len) var(--w),
+    linear-gradient(var(--mark), var(--mark)) bottom left / var(--w) var(--len),
+    linear-gradient(var(--mark), var(--mark)) bottom right / var(--len) var(--w),
+    linear-gradient(var(--mark), var(--mark)) bottom right / var(--w) var(--len);
+  background-repeat: no-repeat;
+  box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.32);
+  transition: opacity 280ms ease;
+}
+[data-window="camera"] .qrs-camera--live .qrs-camera-frame { opacity: 1; }
+
+/* Status and actions */
+[data-window="camera"] .qrs-camera-status {
+  padding: 16px 0 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #7d8da1;
+}
+[data-window="camera"] .qrs-camera-actions { padding: 14px 0 0; }
+[data-window="camera"] .qrs-camera--error .qrs-camera-status { font-size: 13.5px; color: #93a3b7; padding-top: 4px; }

@@ -16,7 +16,7 @@ pub struct Spec {
 
 pub const WELCOME: Spec = Spec { label: "welcome", page: "welcome.html", width: 560.0, height: 640.0, transparent_title_bar: true };
 pub const SETTINGS: Spec = Spec { label: "settings", page: "preferences.html", width: 520.0, height: 600.0, transparent_title_bar: true };
-pub const CAMERA: Spec = Spec { label: "camera", page: "camera.html", width: 560.0, height: 580.0, transparent_title_bar: false };
+pub const CAMERA: Spec = Spec { label: "camera", page: "camera.html", width: 540.0, height: 620.0, transparent_title_bar: true };
 const ALL: [&Spec; 3] = [&WELCOME, &SETTINGS, &CAMERA];
 
 const MIN_HEIGHT: f64 = 360.0;
