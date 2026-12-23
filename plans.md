@@ -61,7 +61,8 @@ Exit: choose Tauri vs Electron. Write the decision and numbers in `HANDOFF.md`.
 
 ### Phase 2 — Desktop MVP (≈2–3 weeks)
 
-- [ ] Tray/menu-bar app, runs in background, launch at login (opt-in). (Today: Dock icon on macOS, no tray; Dock click or Alt+Q starts a scan.)
+- [x] Tray/menu-bar app that runs in the background (macOS: menu-bar only, no Dock icon; menu: Scan screen / Quit, translated; Windows: left click scans, right click opens the menu). *Icon appears on macOS; menu clicks and Windows untested.*
+- [ ] Launch at login (opt-in).
 - [x] Global hotkey (Alt+Q / ⌥Q) → capture → overlay → snip → decode → result. Esc cancels. *Prototype: confirmed to show the overlay and auto-detect codes on macOS; the rest of the interaction is untested.*
 - [ ] Multi-monitor and multi-DPI correctness.
 - [x] Auto-scan highlighting all codes on the captured screen (shared UI, confirmed on macOS); [ ] click-through to the result untested.

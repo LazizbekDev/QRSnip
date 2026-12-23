@@ -3,6 +3,7 @@ mod overlay;
 mod platform_native;
 mod session;
 mod system;
+mod tray;
 
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
 
@@ -24,11 +25,15 @@ pub fn run() {
         )
         .manage(session::Session::default())
         .setup(|app| {
+            // Menu-bar app: no Dock icon, no app menu. Quit lives in the tray menu.
+            #[cfg(target_os = "macos")]
+            app.set_activation_policy(tauri::ActivationPolicy::Accessory);
+
             overlay::create(app.handle())?;
+            tray::create(app.handle())?;
             if let Err(err) = app.global_shortcut().register(HOTKEY) {
                 eprintln!("[qrsnip] could not register {HOTKEY}: {err}");
             }
-            overlay::start_scan(app.handle());
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -40,12 +45,13 @@ pub fn run() {
             system::open_external,
             system::open_system_settings,
             system::save_text_file,
+            tray::set_tray_labels,
         ])
         .build(tauri::generate_context!())
         .expect("error while building QRSnip desktop");
 
     app.run(|handle, event| {
-        // Clicking the Dock icon starts a scan.
+        // Reopening the app (Dock/Finder) starts a scan.
         #[cfg(target_os = "macos")]
         if let tauri::RunEvent::Reopen { .. } = event {
             overlay::start_scan(handle);

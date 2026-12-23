@@ -39,7 +39,7 @@ QRSnip/
 ├── desktop/                 # Windows + macOS app (Tauri 2), see plans.md
 │   ├── web/                 #   scanner.html + platform.js (QRSnipPlatform for the desktop)
 │   ├── scripts/build-web.mjs#   assembles web/ + shared/ → dist-web/ (git-ignored)
-│   └── src-tauri/           #   Rust: capture.rs (xcap), overlay.rs (window), session.rs, system.rs, platform_native.rs
+│   └── src-tauri/           #   Rust: capture.rs (xcap), overlay.rs (window), tray.rs (menu bar/tray), session.rs, system.rs, platform_native.rs
 ├── scripts/                 # build tooling (build-extension, build-decoder, permission + shared-purity checks)
 ├── docs/                    # product brief and discovery copy
 ├── index.html, uninstall.html   # GitHub Pages site (privacy policy + uninstall survey)
@@ -53,7 +53,7 @@ How the pieces fit:
 - **The extension zip is flat** (stores need `manifest.json` at the root and the HTML pages load scripts by bare filename). `scripts/build-extension.mjs` assembles `extension/` + `shared/` into `dist/staging-<target>/` using the `LAYOUT` table at the top of the script. Source HTML such as `extension/cropper.html` therefore refers to `decoder.js`, `styles.css`, … which only resolve in the assembled output. **Edit sources in `shared/` or `extension/`, never in `dist/`.**
 - **To add a runtime file:** put it in the right folder, add a row to `LAYOUT` in `scripts/build-extension.mjs`, and add its flat name to `RUNTIME_FILES` in `pack.sh` (that list is an independent allowlist; the pack fails if the two disagree).
 - **`shared/` never talks to a host directly.** Storage, the screenshot session, closing the scanner, retry, opening links, saving files, language, asset URLs and the shortcut all go through `window.QRSnipPlatform` (contract in `shared/platform/contract.js`, which also validates the implementation at startup). Each platform ships its own `platform.js` loaded **before** any shared script: `extension/platform.js` (chrome.*) and `desktop/web/platform.js` (Tauri commands). To need something new from the host, add it to the contract and to **every** implementation. `npm run check:shared` (run automatically by `npm run pack`) fails if `chrome.*`, `browser.*` or Tauri APIs appear under `shared/`.
-- **Desktop flow:** hotkey (Alt+Q / ⌥Q) → Rust captures the monitor under the cursor → one borderless always-on-top overlay window (`overlay.rs`) covers exactly that monitor and loads `scanner.html` → the shared scanner UI runs on the frozen screenshot, identical to the extension. Rust keeps the screenshot in `session.rs` until the overlay closes. macOS lacking Screen Recording permission produces the `screen_permission` notice (translated in all 14 languages in `i18n.js`).
+- **Desktop flow:** the app is a menu-bar/tray app (macOS: no Dock icon; quit from the tray menu; menu labels are set by the page via `set_tray_labels`, so they follow the in-app language). Hotkey (Alt+Q / ⌥Q) or tray "Scan screen" → Rust captures the monitor under the cursor → one borderless always-on-top overlay window (`overlay.rs`) covers exactly that monitor and loads `scanner.html` → the shared scanner UI runs on the frozen screenshot, identical to the extension. Rust keeps the screenshot in `session.rs` until the overlay closes. macOS lacking Screen Recording permission produces the `screen_permission` notice (translated in all 14 languages in `i18n.js`).
 - **GitHub Pages** serves the repo root, so `index.html` (privacy policy, linked from the Chrome Web Store) and `uninstall.html` must stay at the root until the site moves to a deployed `site/` folder (Phase 4). `index.html` is also bundled into the extension zip (historical; nothing links to it).
 - Generated, committed on purpose: `shared/vendor/*` so store packs work without a rebuild. Regenerate with `npm run build:decoder`.
 
@@ -71,7 +71,7 @@ npm run check:permissions  # builds, then audits manifest permissions against th
 
 # Desktop (needs Rust: https://rustup.rs; run inside desktop/)
 cd desktop && npm install
-npm run dev                # assemble web assets, build and launch the Tauri app (scans once on start)
+npm run dev                # assemble web assets, build and launch the Tauri app (lives in the menu bar / tray; scan with Alt+Q or the tray menu)
 npm run build              # release bundle (unsigned until Phase 3)
 ```
 

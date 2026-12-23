@@ -54,11 +54,11 @@ fn set_fullscreen(win: &WebviewWindow, on: bool) {
 
 /// Hide the overlay, capture the monitor under the cursor, and publish it as the session.
 /// Blocking (~hundreds of ms): call from a worker thread.
-fn prepare_session(app: &AppHandle) -> Result<WebviewWindow, String> {
+fn prepare_session(app: &AppHandle, extra_delay_ms: u64) -> Result<WebviewWindow, String> {
     let win = window(app)?;
     set_fullscreen(&win, false);
     let _ = win.hide();
-    std::thread::sleep(HIDE_SETTLE);
+    std::thread::sleep(HIDE_SETTLE + Duration::from_millis(extra_delay_ms));
 
     let started = std::time::Instant::now();
     let result = capture::monitor_under_cursor().and_then(|monitor| {
@@ -77,10 +77,15 @@ fn prepare_session(app: &AppHandle) -> Result<WebviewWindow, String> {
     Ok(win)
 }
 
-/// Entry point for the hotkey, the Dock icon and app start.
+/// Entry point for the hotkey and the Dock icon.
 pub fn start_scan(app: &AppHandle) {
+    start_scan_after(app, 0);
+}
+
+/// Like `start_scan`, but waits first, e.g. for a closing menu to fade out of the screenshot.
+pub fn start_scan_after(app: &AppHandle, extra_delay_ms: u64) {
     let app = app.clone();
-    std::thread::spawn(move || match prepare_session(&app) {
+    std::thread::spawn(move || match prepare_session(&app, extra_delay_ms) {
         // The page reads the new session on load, then asks us to show it (overlay_show).
         Ok(win) => {
             let _ = win.eval("location.reload()");
@@ -116,7 +121,7 @@ pub fn overlay_close(app: AppHandle, win: WebviewWindow, session: tauri::State<S
 /// "Try again" on a notice card: capture afresh. The page reloads itself on success.
 #[tauri::command]
 pub async fn retry_capture(app: AppHandle) -> Result<(), String> {
-    tauri::async_runtime::spawn_blocking(move || prepare_session(&app).map(|_| ()))
+    tauri::async_runtime::spawn_blocking(move || prepare_session(&app, 0).map(|_| ()))
         .await
         .map_err(|e| e.to_string())?
 }

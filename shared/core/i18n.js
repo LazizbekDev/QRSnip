@@ -200,6 +200,8 @@ const QRSNIP_STRINGS = {
     "notice_capture_failed_title.desktop": "QRSnip couldn't capture the screen",
     "notice_capture_failed_body.desktop": "Something went wrong while taking the screenshot. Give it a second and try again.",
     "support_hint.desktop": "Buy the developer a coffee — thank you!",
+    tray_scan: "Scan screen",
+    tray_quit: "Quit QRSnip",
   },
   ja: {
     welcome_title: "QRSnip の準備ができました",
@@ -397,6 +399,8 @@ const QRSNIP_STRINGS = {
     "notice_capture_failed_title.desktop": "画面をキャプチャできませんでした",
     "notice_capture_failed_body.desktop": "スクリーンショットの取得中に問題が発生しました。少し待ってからもう一度お試しください。",
     "support_hint.desktop": "開発者にコーヒーをごちそうしてください。ありがとうございます！",
+    tray_scan: "画面をスキャン",
+    tray_quit: "QRSnip を終了",
   },
   zh: {
     welcome_title: "QRSnip 已就绪",
@@ -594,6 +598,8 @@ const QRSNIP_STRINGS = {
     "notice_capture_failed_title.desktop": "QRSnip 无法截取屏幕",
     "notice_capture_failed_body.desktop": "截图时出了点问题。稍等片刻后重试。",
     "support_hint.desktop": "请开发者喝杯咖啡——谢谢！",
+    tray_scan: "扫描屏幕",
+    tray_quit: "退出 QRSnip",
   },
   ru: {
     welcome_title: "QRSnip готов к работе",
@@ -791,6 +797,8 @@ const QRSNIP_STRINGS = {
     "notice_capture_failed_title.desktop": "QRSnip не удалось захватить экран",
     "notice_capture_failed_body.desktop": "При создании снимка экрана что-то пошло не так. Подождите секунду и повторите попытку.",
     "support_hint.desktop": "Угостите разработчика кофе — спасибо!",
+    tray_scan: "Сканировать экран",
+    tray_quit: "Выйти из QRSnip",
   },
   de: {
     welcome_title: "QRSnip ist bereit",
@@ -988,6 +996,8 @@ const QRSNIP_STRINGS = {
     "notice_capture_failed_title.desktop": "QRSnip konnte den Bildschirm nicht erfassen",
     "notice_capture_failed_body.desktop": "Beim Erstellen des Screenshots ist etwas schiefgegangen. Warten Sie kurz und versuchen Sie es erneut.",
     "support_hint.desktop": "Spendieren Sie dem Entwickler einen Kaffee – danke!",
+    tray_scan: "Bildschirm scannen",
+    tray_quit: "QRSnip beenden",
   },
   uz: {
     welcome_title: "QRSnip tayyor",
@@ -1185,6 +1195,8 @@ const QRSNIP_STRINGS = {
     "notice_capture_failed_title.desktop": "QRSnip ekranni rasmga ola olmadi",
     "notice_capture_failed_body.desktop": "Skrinshot olishda xatolik yuz berdi. Bir soniya kutib, qayta urinib ko'ring.",
     "support_hint.desktop": "Dasturchiga bir piyola qahva sovg'a qiling — rahmat!",
+    tray_scan: "Ekranni skanerlash",
+    tray_quit: "QRSnip'dan chiqish",
   },
   hi: {
     welcome_title: "QRSnip तैयार है",
@@ -1382,6 +1394,8 @@ const QRSNIP_STRINGS = {
     "notice_capture_failed_title.desktop": "QRSnip स्क्रीन कैप्चर नहीं कर सका",
     "notice_capture_failed_body.desktop": "स्क्रीनशॉट लेते समय कुछ गड़बड़ हो गई। एक पल रुकें और फिर कोशिश करें।",
     "support_hint.desktop": "डेवलपर को एक कॉफ़ी पिलाएं — धन्यवाद!",
+    tray_scan: "स्क्रीन स्कैन करें",
+    tray_quit: "QRSnip बंद करें",
   },
   id: {
     welcome_title: "QRSnip siap digunakan",
@@ -1579,6 +1593,8 @@ const QRSNIP_STRINGS = {
     "notice_capture_failed_title.desktop": "QRSnip tidak dapat menangkap layar",
     "notice_capture_failed_body.desktop": "Terjadi masalah saat mengambil tangkapan layar. Tunggu sebentar lalu coba lagi.",
     "support_hint.desktop": "Traktir pengembang secangkir kopi — terima kasih!",
+    tray_scan: "Pindai layar",
+    tray_quit: "Keluar dari QRSnip",
   },
   th: {
     welcome_title: "QRSnip พร้อมใช้งานแล้ว",
@@ -1776,6 +1792,8 @@ const QRSNIP_STRINGS = {
     "notice_capture_failed_title.desktop": "QRSnip จับภาพหน้าจอไม่ได้",
     "notice_capture_failed_body.desktop": "เกิดข้อผิดพลาดขณะจับภาพหน้าจอ รอสักครู่แล้วลองอีกครั้ง",
     "support_hint.desktop": "เลี้ยงกาแฟนักพัฒนาสักแก้ว — ขอบคุณ!",
+    tray_scan: "สแกนหน้าจอ",
+    tray_quit: "ออกจาก QRSnip",
   },
   fr: {
     welcome_title: "QRSnip est prêt",
@@ -1973,6 +1991,8 @@ const QRSNIP_STRINGS = {
     "notice_capture_failed_title.desktop": "QRSnip n'a pas pu capturer l'écran",
     "notice_capture_failed_body.desktop": "Un problème est survenu pendant la capture d'écran. Patientez un instant et réessayez.",
     "support_hint.desktop": "Offrez un café au développeur — merci !",
+    tray_scan: "Scanner l'écran",
+    tray_quit: "Quitter QRSnip",
   },
   es: {
     welcome_title: "QRSnip está listo",
@@ -2170,6 +2190,8 @@ const QRSNIP_STRINGS = {
     "notice_capture_failed_title.desktop": "QRSnip no pudo capturar la pantalla",
     "notice_capture_failed_body.desktop": "Algo salió mal al hacer la captura. Espera un segundo y vuelve a intentarlo.",
     "support_hint.desktop": "Invita al desarrollador a un café, ¡gracias!",
+    tray_scan: "Escanear pantalla",
+    tray_quit: "Salir de QRSnip",
   },
   ar: {
     welcome_title: "QRSnip جاهز",
@@ -2367,6 +2389,8 @@ const QRSNIP_STRINGS = {
     "notice_capture_failed_title.desktop": "تعذّر على QRSnip التقاط الشاشة",
     "notice_capture_failed_body.desktop": "حدث خطأ أثناء التقاط لقطة الشاشة. انتظر لحظة ثم حاول مرة أخرى.",
     "support_hint.desktop": "اشترِ للمطوّر فنجان قهوة — شكرًا لك!",
+    tray_scan: "مسح الشاشة",
+    tray_quit: "إنهاء QRSnip",
   },
   fa: {
     welcome_title: "QRSnip آماده است",
@@ -2564,6 +2588,8 @@ const QRSNIP_STRINGS = {
     "notice_capture_failed_title.desktop": "QRSnip نتوانست صفحه را ثبت کند",
     "notice_capture_failed_body.desktop": "هنگام گرفتن نماگرفت مشکلی پیش آمد. کمی صبر کنید و دوباره تلاش کنید.",
     "support_hint.desktop": "برای توسعه‌دهنده یک قهوه بخرید — سپاسگزاریم!",
+    tray_scan: "اسکن صفحه",
+    tray_quit: "خروج از QRSnip",
   },
   vi: {
     welcome_title: "QRSnip đã sẵn sàng",
@@ -2761,6 +2787,8 @@ const QRSNIP_STRINGS = {
     "notice_capture_failed_title.desktop": "QRSnip không thể chụp màn hình",
     "notice_capture_failed_body.desktop": "Đã xảy ra lỗi khi chụp màn hình. Chờ một chút rồi thử lại.",
     "support_hint.desktop": "Mời nhà phát triển một ly cà phê — cảm ơn bạn!",
+    tray_scan: "Quét màn hình",
+    tray_quit: "Thoát QRSnip",
   },
 };
 
