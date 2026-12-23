@@ -1,0 +1,55 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>scene</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 1440px; height: 900px; overflow: hidden; font: 13px/1.45 -apple-system, "SF Pro Text", "Helvetica Neue", Arial, sans-serif; }
+  body {
+    background:
+      radial-gradient(900px 600px at 15% 10%, #6f7ec9 0%, transparent 60%),
+      radial-gradient(800px 700px at 90% 85%, #b9658c 0%, transparent 62%),
+      radial-gradient(700px 500px at 60% 40%, #3f5aa6 0%, transparent 70%),
+      #263563;
+  }
+  .win { position: absolute; left: 170px; top: 70px; width: 1100px; height: 750px; border-radius: 12px; background: #f4f4f5; box-shadow: 0 40px 90px rgba(10, 14, 40, 0.45), 0 0 0 1px rgba(0, 0, 0, 0.18); overflow: hidden; }
+  .bar { height: 46px; display: flex; align-items: center; gap: 8px; padding: 0 16px; background: linear-gradient(#ececee, #e2e2e5); border-bottom: 1px solid #cfcfd4; }
+  .bar i { width: 12px; height: 12px; border-radius: 50%; display: block; }
+  .bar .t { margin: 0 auto; transform: translateX(-30px); color: #4a4a50; font-weight: 600; font-size: 13px; }
+  .tools { height: 38px; display: flex; align-items: center; gap: 18px; padding: 0 20px; border-bottom: 1px solid #dcdce0; background: #f8f8f9; color: #666a73; font-size: 12px; }
+  .tools b { display: inline-block; width: 18px; height: 18px; border-radius: 4px; background: #d4d5da; }
+  .tools .z { margin-left: auto; padding: 3px 10px; border-radius: 6px; background: #e8e8eb; }
+  .view { position: absolute; top: 84px; left: 0; right: 0; bottom: 0; background: #d9dade; display: flex; justify-content: center; padding-top: 20px; }
+  .page { width: 640px; height: 640px; background: #fff; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18); padding: 40px 56px; color: #1d1f24; position: relative; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; letter-spacing: -0.01em; }
+  .brand span { width: 26px; height: 26px; border-radius: 7px; background: #1d1f24; }
+  h1 { margin: 24px 0 4px; font-size: 30px; letter-spacing: -0.02em; }
+  .muted { color: #7b7f8a; }
+  table { width: 100%; margin-top: 20px; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; font-weight: 600; color: #7b7f8a; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; padding-bottom: 10px; border-bottom: 1px solid #e6e7ea; }
+  td { padding: 11px 0; border-bottom: 1px solid #f0f1f3; }
+  td:last-child, th:last-child { text-align: right; }
+  .total { display: flex; justify-content: flex-end; gap: 40px; margin-top: 16px; font-size: 15px; }
+  .total b { font-size: 22px; letter-spacing: -0.01em; }
+  .pay { position: absolute; left: 56px; bottom: 34px; display: flex; align-items: flex-end; gap: 18px; }
+  .pay img { width: 140px; height: 140px; display: block; image-rendering: pixelated; }
+  .pay p { margin: 0 0 6px; font-size: 12px; max-width: 170px; }
+</style>
+<div class="win">
+  <div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span class="t">Invoice-2041.pdf</span></div>
+  <div class="tools"><b></b><b></b><b></b><span>Page 1 of 1</span><span class="z">Fit width</span></div>
+  <div class="view">
+    <div class="page">
+      <div class="brand"><span></span>Northwind Studio</div>
+      <h1>Invoice 2041</h1>
+      <div class="muted">Issued 12 December · Due 26 December</div>
+      <table>
+        <tr><th>Item</th><th>Qty</th><th>Amount</th></tr>
+        <tr><td>Brand identity workshop</td><td>1</td><td>$900.00</td></tr>
+        <tr><td>Landing page design</td><td>1</td><td>$280.00</td></tr>
+        <tr><td>Icon set (24 icons)</td><td>1</td><td>$60.00</td></tr>
+      </table>
+      <div class="total"><span class="muted">Total due</span><b>$1,240.00</b></div>
+      <div class="pay"><img src="{{QR}}" alt=""><p><b>Scan to pay</b><br><span class="muted">Opens the secure payment page for this invoice.</span></p></div>
+    </div>
+  </div>
+</div>

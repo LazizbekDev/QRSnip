@@ -57,6 +57,7 @@ export const STRINGS = {
     q6: "Which codes can it read?", a6: "QR codes and common barcodes, several at once, from the screen, from images you drop or paste, and from your camera.",
     q7: "Which systems are supported?", a7: "macOS 12 or later (Apple Silicon and Intel) and Windows 10 or 11 (64-bit).",
     madeBy: "Made by", privacy: "Privacy policy", source: "Source code", coffee: "Buy me a coffee", langLabel: "Language",
+    menu: "Menu", navFeatures: "Features", navHow: "How it works", navInstall: "Install", navFaq: "FAQ", navDownload: "Download", recommended: "Recommended for your system", alsoFor: "Also available for {os}", ctaTitle: "Scan anything on your screen", ctaSub: "Free and open source. No account, nothing uploaded.", shotAlt1: "QRSnip highlighting a QR code in an invoice PDF on the desktop", shotAlt2: "QRSnip result card showing a link with a safety check", shotAlt3: "QRSnip settings window",
   },
   ja: {
     metaTitle: "QRSnip — Windows・Mac 対応の QR コードスキャナー | 無料ダウンロード",
@@ -94,6 +95,7 @@ export const STRINGS = {
     q6: "どんなコードを読み取れますか？", a6: "QR コードと一般的なバーコードを、画面、ドロップ／貼り付けした画像、カメラから、複数同時に読み取れます。",
     q7: "対応システムは？", a7: "macOS 12 以降（Apple シリコン / Intel）と Windows 10 / 11（64 ビット）です。",
     madeBy: "開発", privacy: "プライバシーポリシー", source: "ソースコード", coffee: "コーヒーをおごる", langLabel: "言語",
+    menu: "メニュー", navFeatures: "機能", navHow: "使い方", navInstall: "インストール", navFaq: "よくある質問", navDownload: "ダウンロード", recommended: "お使いのシステムにおすすめ", alsoFor: "{os} 版もあります", ctaTitle: "画面上のあらゆるコードをスキャン", ctaSub: "無料のオープンソース。アカウント不要、何もアップロードしません。", shotAlt1: "デスクトップ上の請求書 PDF にある QR コードを強調表示する QRSnip", shotAlt2: "リンクの安全チェック付きの結果カードを表示する QRSnip", shotAlt3: "QRSnip の設定ウィンドウ",
   },
   zh: {
     metaTitle: "QRSnip — Windows 和 Mac 二维码扫描器 | 免费下载",
@@ -131,6 +133,7 @@ export const STRINGS = {
     q6: "能识别哪些码？", a6: "二维码和常见条形码，可同时识别多个，来源可以是屏幕、拖入或粘贴的图片以及摄像头。",
     q7: "支持哪些系统？", a7: "macOS 12 或更高版本（Apple 芯片和 Intel）以及 Windows 10 或 11（64 位）。",
     madeBy: "作者", privacy: "隐私政策", source: "源代码", coffee: "请我喝杯咖啡", langLabel: "语言",
+    menu: "菜单", navFeatures: "功能", navHow: "使用方法", navInstall: "安装", navFaq: "常见问题", navDownload: "下载", recommended: "推荐用于你的系统", alsoFor: "也提供 {os} 版", ctaTitle: "扫描屏幕上的任何内容", ctaSub: "免费开源。无需账号，不上传任何内容。", shotAlt1: "QRSnip 在桌面上的发票 PDF 中高亮二维码", shotAlt2: "QRSnip 显示带链接安全检查的结果卡片", shotAlt3: "QRSnip 设置窗口",
   },
   ru: {
     metaTitle: "QRSnip — сканер QR-кодов для Windows и Mac | Скачать бесплатно",
@@ -168,6 +171,7 @@ export const STRINGS = {
     q6: "Какие коды он читает?", a6: "QR-коды и распространённые штрихкоды, несколько сразу — с экрана, из перетащенных или вставленных изображений и с камеры.",
     q7: "Какие системы поддерживаются?", a7: "macOS 12 и новее (Apple Silicon и Intel), а также Windows 10 и 11 (64-бит).",
     madeBy: "Автор", privacy: "Политика конфиденциальности", source: "Исходный код", coffee: "Угостить кофе", langLabel: "Язык",
+    menu: "Меню", navFeatures: "Возможности", navHow: "Как это работает", navInstall: "Установка", navFaq: "Вопросы", navDownload: "Скачать", recommended: "Рекомендуем для вашей системы", alsoFor: "Также доступно для {os}", ctaTitle: "Сканируйте всё, что на экране", ctaSub: "Бесплатно, открытый код. Без аккаунта, ничего не загружается.", shotAlt1: "QRSnip подсвечивает QR-код в PDF-счёте на рабочем столе", shotAlt2: "Карточка результата QRSnip с проверкой безопасности ссылки", shotAlt3: "Окно настроек QRSnip",
   },
   de: {
     metaTitle: "QRSnip — QR-Code-Scanner für Windows & Mac | Kostenlos herunterladen",
@@ -205,6 +209,7 @@ export const STRINGS = {
     q6: "Welche Codes kann es lesen?", a6: "QR-Codes und gängige Barcodes, auch mehrere gleichzeitig — vom Bildschirm, aus abgelegten oder eingefügten Bildern und von der Kamera.",
     q7: "Welche Systeme werden unterstützt?", a7: "macOS 12 oder neuer (Apple Silicon und Intel) sowie Windows 10 oder 11 (64 Bit).",
     madeBy: "Entwickelt von", privacy: "Datenschutzerklärung", source: "Quellcode", coffee: "Spendiere mir einen Kaffee", langLabel: "Sprache",
+    menu: "Menü", navFeatures: "Funktionen", navHow: "So funktioniert es", navInstall: "Installation", navFaq: "FAQ", navDownload: "Herunterladen", recommended: "Empfohlen für Ihr System", alsoFor: "Auch für {os} erhältlich", ctaTitle: "Scannen Sie alles auf Ihrem Bildschirm", ctaSub: "Kostenlos und Open Source. Kein Konto, nichts wird hochgeladen.", shotAlt1: "QRSnip markiert einen QR-Code in einer PDF-Rechnung auf dem Desktop", shotAlt2: "QRSnip-Ergebniskarte mit Link-Sicherheitscheck", shotAlt3: "QRSnip-Einstellungsfenster",
   },
   uz: {
     metaTitle: "QRSnip — Windows va Mac uchun QR kod skaneri | Bepul yuklab olish",
@@ -242,6 +247,7 @@ export const STRINGS = {
     q6: "Qanday kodlarni o'qiydi?", a6: "QR kodlar va keng tarqalgan shtrix-kodlar, bir nechtasini birdaniga — ekrandan, tashlangan yoki joylashtirilgan rasmlardan va kameradan.",
     q7: "Qaysi tizimlar qo'llab-quvvatlanadi?", a7: "macOS 12 va undan yangi (Apple Silicon va Intel) hamda Windows 10 yoki 11 (64 bitli).",
     madeBy: "Muallif", privacy: "Maxfiylik siyosati", source: "Manba kodi", coffee: "Menga qahva ega bo'ling", langLabel: "Til",
+    menu: "Menyu", navFeatures: "Imkoniyatlar", navHow: "Qanday ishlaydi", navInstall: "O'rnatish", navFaq: "Savollar", navDownload: "Yuklab olish", recommended: "Tizimingiz uchun tavsiya etiladi", alsoFor: "{os} uchun ham mavjud", ctaTitle: "Ekrandagi hamma narsani skanerlang", ctaSub: "Bepul va ochiq kodli. Akkaunt yo'q, hech narsa yuklanmaydi.", shotAlt1: "QRSnip ish stolidagi hisob-faktura PDF'idagi QR kodni ajratib ko'rsatmoqda", shotAlt2: "QRSnip natija kartasi: havola xavfsizligi tekshiruvi bilan", shotAlt3: "QRSnip sozlamalar oynasi",
   },
   hi: {
     metaTitle: "QRSnip — Windows और Mac के लिए QR कोड स्कैनर | मुफ़्त डाउनलोड",
@@ -279,6 +285,7 @@ export const STRINGS = {
     q6: "यह कौन-से कोड पढ़ सकता है?", a6: "QR कोड और आम बारकोड, एक साथ कई — स्क्रीन से, ड्रॉप या पेस्ट की गई तस्वीरों से और कैमरे से।",
     q7: "कौन-से सिस्टम समर्थित हैं?", a7: "macOS 12 या नया (Apple Silicon और Intel) और Windows 10 या 11 (64-बिट)।",
     madeBy: "निर्माता", privacy: "गोपनीयता नीति", source: "सोर्स कोड", coffee: "मुझे कॉफ़ी पिलाएँ", langLabel: "भाषा",
+    menu: "मेन्यू", navFeatures: "सुविधाएँ", navHow: "यह कैसे काम करता है", navInstall: "इंस्टॉल", navFaq: "सवाल", navDownload: "डाउनलोड", recommended: "आपके सिस्टम के लिए अनुशंसित", alsoFor: "{os} के लिए भी उपलब्ध", ctaTitle: "स्क्रीन पर दिखने वाली हर चीज़ स्कैन करें", ctaSub: "मुफ़्त और ओपन सोर्स। न अकाउंट, न कुछ अपलोड।", shotAlt1: "डेस्कटॉप पर इनवॉइस PDF में QR कोड हाइलाइट करता QRSnip", shotAlt2: "लिंक सुरक्षा जाँच के साथ QRSnip का नतीजा कार्ड", shotAlt3: "QRSnip की सेटिंग्स विंडो",
   },
   id: {
     metaTitle: "QRSnip — Pemindai Kode QR untuk Windows & Mac | Unduh Gratis",
@@ -316,6 +323,7 @@ export const STRINGS = {
     q6: "Kode apa saja yang bisa dibaca?", a6: "Kode QR dan barcode umum, beberapa sekaligus, dari layar, gambar yang Anda letakkan atau tempel, dan dari kamera.",
     q7: "Sistem apa yang didukung?", a7: "macOS 12 atau lebih baru (Apple Silicon dan Intel) serta Windows 10 atau 11 (64-bit).",
     madeBy: "Dibuat oleh", privacy: "Kebijakan privasi", source: "Kode sumber", coffee: "Traktir saya kopi", langLabel: "Bahasa",
+    menu: "Menu", navFeatures: "Fitur", navHow: "Cara kerja", navInstall: "Pasang", navFaq: "FAQ", navDownload: "Unduh", recommended: "Disarankan untuk sistem Anda", alsoFor: "Tersedia juga untuk {os}", ctaTitle: "Pindai apa pun di layar Anda", ctaSub: "Gratis dan sumber terbuka. Tanpa akun, tidak ada yang diunggah.", shotAlt1: "QRSnip menyorot kode QR di PDF faktur pada desktop", shotAlt2: "Kartu hasil QRSnip dengan pemeriksaan keamanan tautan", shotAlt3: "Jendela pengaturan QRSnip",
   },
   th: {
     metaTitle: "QRSnip — โปรแกรมสแกนคิวอาร์โค้ดสำหรับ Windows และ Mac | ดาวน์โหลดฟรี",
@@ -353,6 +361,7 @@ export const STRINGS = {
     q6: "อ่านโค้ดอะไรได้บ้าง?", a6: "คิวอาร์โค้ดและบาร์โค้ดทั่วไป อ่านได้หลายโค้ดพร้อมกัน จากหน้าจอ รูปภาพที่วางหรือลากมา และจากกล้อง",
     q7: "รองรับระบบอะไรบ้าง?", a7: "macOS 12 ขึ้นไป (Apple Silicon และ Intel) และ Windows 10 หรือ 11 (64 บิต)",
     madeBy: "สร้างโดย", privacy: "นโยบายความเป็นส่วนตัว", source: "ซอร์สโค้ด", coffee: "เลี้ยงกาแฟฉัน", langLabel: "ภาษา",
+    menu: "เมนู", navFeatures: "คุณสมบัติ", navHow: "วิธีใช้งาน", navInstall: "ติดตั้ง", navFaq: "คำถามที่พบบ่อย", navDownload: "ดาวน์โหลด", recommended: "แนะนำสำหรับระบบของคุณ", alsoFor: "มีสำหรับ {os} ด้วย", ctaTitle: "สแกนทุกอย่างบนหน้าจอของคุณ", ctaSub: "ฟรีและโอเพนซอร์ส ไม่ต้องมีบัญชี ไม่อัปโหลดอะไรเลย", shotAlt1: "QRSnip ไฮไลต์คิวอาร์โค้ดในใบแจ้งหนี้ PDF บนเดสก์ท็อป", shotAlt2: "การ์ดผลลัพธ์ของ QRSnip พร้อมการตรวจสอบความปลอดภัยของลิงก์", shotAlt3: "หน้าต่างการตั้งค่าของ QRSnip",
   },
   fr: {
     metaTitle: "QRSnip — Scanner de QR code pour Windows et Mac | Téléchargement gratuit",
@@ -390,6 +399,7 @@ export const STRINGS = {
     q6: "Quels codes peut-il lire ?", a6: "Les QR codes et les codes-barres courants, plusieurs à la fois, depuis l'écran, des images déposées ou collées, et la caméra.",
     q7: "Quels systèmes sont pris en charge ?", a7: "macOS 12 ou plus récent (Apple Silicon et Intel) et Windows 10 ou 11 (64 bits).",
     madeBy: "Créé par", privacy: "Politique de confidentialité", source: "Code source", coffee: "Offrez-moi un café", langLabel: "Langue",
+    menu: "Menu", navFeatures: "Fonctionnalités", navHow: "Fonctionnement", navInstall: "Installation", navFaq: "FAQ", navDownload: "Télécharger", recommended: "Recommandé pour votre système", alsoFor: "Aussi disponible pour {os}", ctaTitle: "Scannez tout ce qui est à l'écran", ctaSub: "Gratuit et open source. Sans compte, rien n'est envoyé.", shotAlt1: "QRSnip met en évidence un QR code dans une facture PDF sur le bureau", shotAlt2: "Carte de résultat QRSnip avec vérification de sécurité du lien", shotAlt3: "Fenêtre des réglages de QRSnip",
   },
   es: {
     metaTitle: "QRSnip — Escáner de códigos QR para Windows y Mac | Descarga gratis",
@@ -427,6 +437,7 @@ export const STRINGS = {
     q6: "¿Qué códigos puede leer?", a6: "Códigos QR y códigos de barras habituales, varios a la vez, desde la pantalla, imágenes que sueltes o pegues y la cámara.",
     q7: "¿Qué sistemas son compatibles?", a7: "macOS 12 o posterior (Apple Silicon e Intel) y Windows 10 u 11 (64 bits).",
     madeBy: "Creado por", privacy: "Política de privacidad", source: "Código fuente", coffee: "Invítame a un café", langLabel: "Idioma",
+    menu: "Menú", navFeatures: "Funciones", navHow: "Cómo funciona", navInstall: "Instalación", navFaq: "Preguntas", navDownload: "Descargar", recommended: "Recomendado para tu sistema", alsoFor: "También disponible para {os}", ctaTitle: "Escanea todo lo que hay en tu pantalla", ctaSub: "Gratis y de código abierto. Sin cuenta, no se sube nada.", shotAlt1: "QRSnip resalta un código QR en una factura PDF en el escritorio", shotAlt2: "Tarjeta de resultado de QRSnip con comprobación de seguridad del enlace", shotAlt3: "Ventana de ajustes de QRSnip",
   },
   ar: {
     metaTitle: "QRSnip — ماسح رموز QR لنظامي Windows وMac | تنزيل مجاني",
@@ -464,6 +475,7 @@ export const STRINGS = {
     q6: "ما الرموز التي يقرؤها؟", a6: "رموز QR والباركود الشائع، عدة رموز معًا، من الشاشة ومن الصور التي تسقطها أو تلصقها ومن الكاميرا.",
     q7: "ما الأنظمة المدعومة؟", a7: "macOS 12 أو أحدث (Apple Silicon وIntel) وWindows 10 أو 11 (64 بت).",
     madeBy: "من تطوير", privacy: "سياسة الخصوصية", source: "الشيفرة المصدرية", coffee: "اشترِ لي قهوة", langLabel: "اللغة",
+    menu: "القائمة", navFeatures: "الميزات", navHow: "كيف يعمل", navInstall: "التثبيت", navFaq: "الأسئلة", navDownload: "تنزيل", recommended: "موصى به لنظامك", alsoFor: "متوفر أيضًا لنظام {os}", ctaTitle: "امسح كل ما على شاشتك", ctaSub: "مجاني ومفتوح المصدر. دون حساب ودون رفع أي شيء.", shotAlt1: "QRSnip يبرز رمز QR في فاتورة PDF على سطح المكتب", shotAlt2: "بطاقة نتيجة QRSnip مع فحص أمان الرابط", shotAlt3: "نافذة إعدادات QRSnip",
   },
   fa: {
     metaTitle: "QRSnip — اسکنر کد QR برای ویندوز و مک | دانلود رایگان",
@@ -501,6 +513,7 @@ export const STRINGS = {
     q6: "چه کدهایی را می‌خواند؟", a6: "کدهای QR و بارکدهای رایج، چند کد هم‌زمان، از روی صفحه، تصاویری که رها یا جای‌گذاری می‌کنید و از دوربین.",
     q7: "از چه سیستم‌هایی پشتیبانی می‌کند؟", a7: "macOS 12 یا جدیدتر (Apple Silicon و Intel) و ویندوز ۱۰ یا ۱۱ (۶۴ بیتی).",
     madeBy: "ساختهٔ", privacy: "سیاست حریم خصوصی", source: "کد منبع", coffee: "برایم قهوه بخرید", langLabel: "زبان",
+    menu: "منو", navFeatures: "امکانات", navHow: "چگونه کار می‌کند", navInstall: "نصب", navFaq: "پرسش‌ها", navDownload: "دانلود", recommended: "پیشنهادی برای سیستم شما", alsoFor: "برای {os} هم موجود است", ctaTitle: "هر چیزی را روی صفحه اسکن کنید", ctaSub: "رایگان و متن‌باز. بدون حساب، بدون آپلود.", shotAlt1: "QRSnip در فاکتور PDF روی دسکتاپ یک کد QR را مشخص می‌کند", shotAlt2: "کارت نتیجهٔ QRSnip همراه با بررسی امنیت پیوند", shotAlt3: "پنجرهٔ تنظیمات QRSnip",
   },
   vi: {
     metaTitle: "QRSnip — Trình quét mã QR cho Windows và Mac | Tải miễn phí",
@@ -538,5 +551,6 @@ export const STRINGS = {
     q6: "Đọc được những mã nào?", a6: "Mã QR và các mã vạch phổ biến, nhiều mã cùng lúc, từ màn hình, ảnh bạn thả hoặc dán vào, và từ camera.",
     q7: "Hỗ trợ những hệ thống nào?", a7: "macOS 12 trở lên (Apple Silicon và Intel) và Windows 10 hoặc 11 (64 bit).",
     madeBy: "Tác giả", privacy: "Chính sách quyền riêng tư", source: "Mã nguồn", coffee: "Mời tôi một ly cà phê", langLabel: "Ngôn ngữ",
+    menu: "Menu", navFeatures: "Tính năng", navHow: "Cách hoạt động", navInstall: "Cài đặt", navFaq: "Hỏi đáp", navDownload: "Tải xuống", recommended: "Khuyên dùng cho hệ thống của bạn", alsoFor: "Cũng có cho {os}", ctaTitle: "Quét mọi thứ trên màn hình", ctaSub: "Miễn phí, mã nguồn mở. Không tài khoản, không tải gì lên.", shotAlt1: "QRSnip làm nổi bật mã QR trong hóa đơn PDF trên màn hình nền", shotAlt2: "Thẻ kết quả của QRSnip kèm kiểm tra an toàn liên kết", shotAlt3: "Cửa sổ cài đặt của QRSnip",
   },
 };
