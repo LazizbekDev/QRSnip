@@ -108,6 +108,7 @@ Pages currently serves the repo root (`index.html` privacy policy, `uninstall.ht
 
 ### Later (not scheduled)
 
+- Native macOS Liquid Glass for the scanner dock (macOS 26+: `NSGlassEffectView` in a separate transparent window, CSS fallback on older systems). A CSS imitation was built and reverted on 2026-12-23 (commit 6880af2 / its revert) — the default dock stays until this is worth the cost.
 - winget and Homebrew cask submissions (needs public repo + stable signed releases).
 - Windows ARM64, Linux AppImage.
 - Scan from a window or from the clipboard automatically; "scan the whole screen" shortcut; CLI mode.
