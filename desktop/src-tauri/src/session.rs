@@ -14,6 +14,8 @@ struct Inner {
     capture: Option<Capture>,
     /// Notice reason when there is no capture (see CaptureError::hint).
     hint: Option<&'static str>,
+    /// UI panel the page opens on load (e.g. "settings"), for sessions without a capture.
+    panel: Option<&'static str>,
 }
 
 #[derive(Default)]
@@ -24,6 +26,7 @@ impl Session {
     pub fn begin(&self, result: Result<Capture, &'static str>) {
         let mut s = self.0.lock().unwrap();
         s.active = true;
+        s.panel = None;
         match result {
             Ok(capture) => {
                 s.capture = Some(capture);
@@ -34,6 +37,12 @@ impl Session {
                 s.hint = Some(hint);
             }
         }
+    }
+
+    /// Start a session that only shows a panel (e.g. "settings") over an empty scanner.
+    pub fn begin_panel(&self, panel: &'static str) {
+        let mut s = self.0.lock().unwrap();
+        *s = Inner { active: true, panel: Some(panel), ..Inner::default() };
     }
 
     pub fn is_active(&self) -> bool {
@@ -50,6 +59,7 @@ impl Session {
 pub struct SessionMeta {
     has_capture: bool,
     hint: Option<&'static str>,
+    panel: Option<&'static str>,
 }
 
 #[tauri::command]
@@ -58,6 +68,7 @@ pub fn session_meta(session: State<Session>) -> SessionMeta {
     SessionMeta {
         has_capture: s.capture.is_some(),
         hint: s.hint,
+        panel: s.panel,
     }
 }
 

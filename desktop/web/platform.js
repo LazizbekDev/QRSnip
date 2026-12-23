@@ -8,6 +8,19 @@ const QRSnipPlatform = (() => {
   const STORAGE_PREFIX = "qrsnip:";
   const IS_MAC = /Mac/i.test(navigator.platform || navigator.userAgent);
 
+  /**
+   * "Alt+Q" → "⌥Q" on macOS, "Alt+Q" on Windows. Accelerators are Tauri-style
+   * ("Ctrl+Shift+K", "Super+Alt+K"), the same strings the Rust side stores.
+   */
+  function formatAccelerator(accelerator) {
+    const parts = accelerator.split("+");
+    const key = parts.pop();
+    if (!IS_MAC) return [...parts.map((m) => (m === "Super" ? "Win" : m)), key].join("+");
+    const glyph = { Ctrl: "⌃", Alt: "⌥", Shift: "⇧", Super: "⌘" };
+    const order = ["Ctrl", "Alt", "Shift", "Super"];
+    return order.filter((m) => parts.includes(m)).map((m) => glyph[m]).join("") + key;
+  }
+
   /** @param {string|string[]} keys */
   const keyList = (keys) => (Array.isArray(keys) ? keys : [keys]);
 
@@ -67,7 +80,7 @@ const QRSnipPlatform = (() => {
     session: {
       async read() {
         const meta = await invoke("session_meta");
-        const data = { openHint: meta.hint ?? undefined, returnUrl: "" };
+        const data = { openHint: meta.hint ?? undefined, openPanel: meta.panel ?? undefined, returnUrl: "" };
         if (meta.hasCapture) data.capturedImage = pixelsToDataUrl(await invoke("session_pixels"));
         return data;
       },
@@ -98,10 +111,19 @@ const QRSnipPlatform = (() => {
     assetUrl: (path) => path,
 
     shortcut: {
-      getLabel: async () => (IS_MAC ? "⌥Q" : "Alt+Q"),
-      // Fixed in this prototype; a rebinding UI comes with the settings window.
-      openSettings: null,
+      async getLabel() {
+        const accelerator = await invoke("hotkey_get");
+        return accelerator ? formatAccelerator(accelerator) : null;
+      },
+      // Records a new combination (desktop/web/shortcut-dialog.js, loaded after the shared UI).
+      openSettings: () => QRSnipDesktop.promptShortcut(),
       showHint: false,
+      format: formatAccelerator,
+    },
+
+    autostart: {
+      isEnabled: () => invoke("autostart_enabled"),
+      set: (enabled) => invoke("set_autostart", { enabled }),
     },
 
     openCameraSettings: () => void invoke("open_system_settings", { target: "camera" }),

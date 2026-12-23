@@ -1,24 +1,26 @@
 mod capture;
+mod hotkey;
 mod overlay;
 mod platform_native;
 mod session;
+mod settings;
 mod system;
 mod tray;
 
-use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
-
-/// Same default as the browser extension (⌥Q on macOS). Rebinding comes with a settings window.
-const HOTKEY: &str = "Alt+Q";
+use tauri::Manager;
+use tauri_plugin_autostart::MacosLauncher;
+use tauri_plugin_global_shortcut::ShortcutState;
 
 pub fn run() {
     let app = tauri::Builder::default()
+        .plugin(tauri_plugin_autostart::init(MacosLauncher::LaunchAgent, None))
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         .plugin(
             tauri_plugin_global_shortcut::Builder::new()
                 .with_handler(|app, _shortcut, event| {
                     if event.state() == ShortcutState::Pressed {
-                        overlay::start_scan(app);
+                        hotkey::on_pressed(app);
                     }
                 })
                 .build(),
@@ -30,10 +32,9 @@ pub fn run() {
             app.set_activation_policy(tauri::ActivationPolicy::Accessory);
 
             overlay::create(app.handle())?;
-            tray::create(app.handle())?;
-            if let Err(err) = app.global_shortcut().register(HOTKEY) {
-                eprintln!("[qrsnip] could not register {HOTKEY}: {err}");
-            }
+            let hotkey = hotkey::register_initial(app.handle());
+            tray::create(app.handle(), &hotkey.accelerator())?;
+            app.manage(hotkey);
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -46,6 +47,10 @@ pub fn run() {
             system::open_system_settings,
             system::save_text_file,
             tray::set_tray_labels,
+            hotkey::hotkey_get,
+            hotkey::hotkey_set,
+            system::autostart_enabled,
+            system::set_autostart,
         ])
         .build(tauri::generate_context!())
         .expect("error while building QRSnip desktop");

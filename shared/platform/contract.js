@@ -19,9 +19,9 @@
  * @property {(keys: string|string[]) => Promise<void>} storage.remove
  *
  * @property {Object} session  The screenshot (or reason for none) handed to the scanner page.
- * @property {() => Promise<{capturedImage?: string, openHint?: string, returnUrl?: string}>} session.read
+ * @property {() => Promise<{capturedImage?: string, openHint?: string, openPanel?: "settings", returnUrl?: string}>} session.read
  *   capturedImage is anything usable as <img src>. openHint is a notice reason key
- *   (see NOTICE_REASONS in cropper.js).
+ *   (see NOTICE_REASONS in cropper.js). openPanel makes the scanner open that panel on load.
  * @property {() => void} session.release     The page has taken over the screenshot; free it.
  * @property {(extra: {capturedImage?: string, openHint?: string}) => Promise<void>} session.preserve
  *   Called right before the page reloads itself (language change) so the same session can be read again.
@@ -40,13 +40,16 @@
  *
  * @property {Object} shortcut
  * @property {() => Promise<string|null>} shortcut.getLabel  Human label, or null when unset.
- * @property {(() => void)|null} shortcut.openSettings  Null when the user cannot change it from here.
+ * @property {(() => void|Promise<void>)|null} shortcut.openSettings  Lets the user change it (the UI re-reads
+ *   the label once the promise settles). Null when the user cannot change it from here.
  * @property {boolean} shortcut.showHint  Show the "set it once at chrome://extensions/shortcuts" hint.
  *
  * @property {string} [stringVariant]  Selects host-specific wording: t("key") prefers "key.<variant>"
  *   in i18n.js (e.g. "desktop" drops "browser"/"extension" vocabulary). Omit for the default wording.
  *
  * Optional (undefined when the platform has no such screen):
+ * @property {{isEnabled: () => Promise<boolean>, set: (enabled: boolean) => Promise<void>}} [autostart]
+ *   "Launch at login". Omit when the platform has no such concept (browser extensions).
  * @property {() => void} [openFileAccessSettings]    Extension: "Allow access to file URLs".
  * @property {() => void} [openCameraSettings]        Site/OS camera permission page.
  * @property {() => void} [openScreenCaptureSettings] OS screen-recording permission page.
