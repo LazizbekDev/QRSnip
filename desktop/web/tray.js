@@ -3,5 +3,5 @@
 
 document.addEventListener("DOMContentLoaded", async () => {
   initI18n((await getSettings()).language);
-  void window.__TAURI__.core.invoke("set_tray_labels", { scan: t("tray_scan"), settings: t("tray_settings"), quit: t("tray_quit") });
+  void window.__TAURI__.core.invoke("set_tray_labels", { scan: t("tray_scan"), camera: t("camera_title"), settings: t("tray_settings"), quit: t("tray_quit") });
 });

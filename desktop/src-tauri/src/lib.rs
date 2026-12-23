@@ -1,3 +1,4 @@
+mod camera_window;
 mod capture;
 mod hotkey;
 mod overlay;
@@ -56,6 +57,7 @@ pub fn run() {
             welcome::welcome_finish,
             windows::window_fit,
             settings_window::open_settings_window,
+            camera_window::close_camera_window,
             welcome::screen_permission_status,
             welcome::request_screen_permission,
             system::autostart_enabled,

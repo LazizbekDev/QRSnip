@@ -7,6 +7,8 @@ const QRSnipPlatform = (() => {
   const { invoke } = window.__TAURI__.core;
   const STORAGE_PREFIX = "qrsnip:";
   const IS_MAC = /Mac/i.test(navigator.platform || navigator.userAgent);
+  // camera.html is a plain window that only scans with the camera; scanner.html is the full-screen overlay.
+  const IS_CAMERA_WINDOW = document.documentElement.dataset.window === "camera";
 
   /**
    * "Alt+Q" → "⌥Q" on macOS, "Alt+Q" on Windows. Accelerators are Tauri-style
@@ -79,6 +81,7 @@ const QRSnipPlatform = (() => {
 
     session: {
       async read() {
+        if (IS_CAMERA_WINDOW) return { openCamera: true, returnUrl: "" };
         const meta = await invoke("session_meta");
         const data = { openHint: meta.hint ?? undefined, returnUrl: "" };
         if (meta.hasCapture) data.capturedImage = pixelsToDataUrl(await invoke("session_pixels"));
@@ -89,8 +92,11 @@ const QRSnipPlatform = (() => {
       preserve: async () => {},
     },
 
-    scannerReady: () => void invoke("overlay_show"),
-    closeScanner: () => invoke("overlay_close"),
+    // The camera window is shown by Rust when it is created; only the overlay shows itself on request.
+    scannerReady: () => {
+      if (!IS_CAMERA_WINDOW) void invoke("overlay_show");
+    },
+    closeScanner: () => invoke(IS_CAMERA_WINDOW ? "close_camera_window" : "overlay_close"),
 
     async retryCapture() {
       try {

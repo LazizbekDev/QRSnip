@@ -10,11 +10,14 @@ pub struct Spec {
     pub width: f64,
     /// Initial height; pages then ask for the height of their content (`window_fit`).
     pub height: f64,
+    /// macOS: draw the page under a transparent title bar (pages that have their own header can opt out).
+    pub transparent_title_bar: bool,
 }
 
-pub const WELCOME: Spec = Spec { label: "welcome", page: "welcome.html", width: 560.0, height: 640.0 };
-pub const SETTINGS: Spec = Spec { label: "settings", page: "preferences.html", width: 520.0, height: 600.0 };
-const ALL: [&Spec; 2] = [&WELCOME, &SETTINGS];
+pub const WELCOME: Spec = Spec { label: "welcome", page: "welcome.html", width: 560.0, height: 640.0, transparent_title_bar: true };
+pub const SETTINGS: Spec = Spec { label: "settings", page: "preferences.html", width: 520.0, height: 600.0, transparent_title_bar: true };
+pub const CAMERA: Spec = Spec { label: "camera", page: "camera.html", width: 560.0, height: 580.0, transparent_title_bar: false };
+const ALL: [&Spec; 3] = [&WELCOME, &SETTINGS, &CAMERA];
 
 const MIN_HEIGHT: f64 = 360.0;
 const MAX_HEIGHT: f64 = 820.0;
@@ -37,10 +40,16 @@ pub fn open(app: &AppHandle, spec: &'static Spec) -> tauri::Result<(WebviewWindo
         .title("QRSnip")
         .inner_size(spec.width, spec.height)
         .resizable(false)
-        .center();
+        .center()
+        // No white flash while the page loads.
+        .background_color(tauri::window::Color(12, 16, 20, 255));
     // macOS: transparent title bar, the page draws underneath the traffic lights.
     #[cfg(target_os = "macos")]
-    let builder = builder.title_bar_style(tauri::TitleBarStyle::Overlay).hidden_title(true);
+    let builder = if spec.transparent_title_bar {
+        builder.title_bar_style(tauri::TitleBarStyle::Overlay).hidden_title(true)
+    } else {
+        builder
+    };
     let win = builder.build()?;
 
     #[cfg(target_os = "macos")]

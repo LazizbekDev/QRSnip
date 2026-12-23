@@ -1,0 +1,23 @@
+/* Camera window: the shared camera scanner fills an ordinary window.
+ * There is no screenshot, overlay or dock behind it, so none of that may show. */
+
+[data-window="camera"] body {
+  margin: 0;
+  min-height: 100vh;
+  background: #0c1014;
+  overflow: hidden;
+}
+[data-window="camera"] #screenshot-bg,
+[data-window="camera"] #qrs-overlay { display: none !important; }
+
+/* The card becomes the window content instead of a dialog over a dimmed screen. */
+[data-window="camera"] #qrs-camera { background: #0c1014; }
+[data-window="camera"] .qrs-camera-card {
+  width: 100%;
+  max-height: none;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}

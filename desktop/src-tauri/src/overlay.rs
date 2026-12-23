@@ -52,21 +52,28 @@ fn set_fullscreen(win: &WebviewWindow, on: bool) {
     let _ = win.set_fullscreen(on);
 }
 
-/// Hide the overlay, capture the monitor under the cursor, and publish it as the session.
-/// Blocking (~hundreds of ms): call from a worker thread.
-fn prepare_session(app: &AppHandle, extra_delay_ms: u64) -> Result<WebviewWindow, String> {
+/// Hide the overlay and cover the monitor under the cursor with it (still hidden).
+/// Returns the window and that monitor, if it could be determined.
+fn cover_cursor_monitor(app: &AppHandle) -> Result<(WebviewWindow, Result<xcap::Monitor, capture::CaptureError>), String> {
     let win = window(app)?;
     set_fullscreen(&win, false);
     let _ = win.hide();
-    std::thread::sleep(HIDE_SETTLE + Duration::from_millis(extra_delay_ms));
-
-    let started = std::time::Instant::now();
     let monitor = capture::monitor_under_cursor();
-    // Cover the monitor even if capturing fails, so the notice fills the right screen.
+    // Cover the monitor even if capturing fails, so a notice fills the right screen.
     if let Ok(frame) = monitor.as_ref().map_err(|_| ()).and_then(|m| capture::frame(m).map_err(|_| ())) {
         let _ = place(&win, frame);
     }
+    Ok((win, monitor))
+}
 
+/// Hide the overlay, capture the monitor under the cursor, and publish it as the session.
+/// Blocking (~hundreds of ms): call from a worker thread.
+fn prepare_session(app: &AppHandle, extra_delay_ms: u64) -> Result<WebviewWindow, String> {
+    let (win, monitor) = cover_cursor_monitor(app)?;
+    // Let the compositor drop our window before the screenshot.
+    std::thread::sleep(HIDE_SETTLE + Duration::from_millis(extra_delay_ms));
+
+    let started = std::time::Instant::now();
     let result = monitor.and_then(|m| capture::capture(&m));
     match &result {
         Ok(c) => eprintln!("[qrsnip] captured {}x{} in {:?}", c.width, c.height, started.elapsed()),

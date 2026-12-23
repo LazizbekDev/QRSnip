@@ -13,7 +13,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     // Empty state — explain why (if we know) and allow drop/paste/pick.
     bgImg.style.display = "none";
     document.body.classList.add("qrs-empty");
-    void initSnip({ empty: true, openHint: openHint || null });
+    void initSnip({ empty: true, openHint: openHint || null, startWithCamera: Boolean(data.openCamera) });
     return;
   }
 
@@ -134,7 +134,7 @@ function showEarlyToast(message, type = "error") {
   }
 }
 
-function initSnip({ empty, openHint }) {
+function initSnip({ empty, openHint, startWithCamera = false }) {
   let overlay = null;
   let isSelecting = false;
   let startX = 0;
@@ -154,6 +154,8 @@ function initSnip({ empty, openHint }) {
   let keyHandler = null;
   let activePointerId = null;
   let activeNotice = null;
+  // Camera-window mode (desktop): the page exists only to scan with the camera, so leave when done.
+  const exitWhenDone = startWithCamera;
 
   void getSettings().then((s) => {
     autoScanEnabled = s.autoScanEnabled;
@@ -165,6 +167,8 @@ function initSnip({ empty, openHint }) {
   buildOverlay();
   bindGlobalDropPaste();
   QRSnipPlatform.scannerReady();
+  // Opened straight into the camera (the desktop camera window).
+  if (startWithCamera) openCamera();
   initDecoder().catch((err) => {
     console.error("[QRSnip] Decoder init failed:", err);
     showToast(t("toast_decoder_unavailable"), "error");
@@ -894,17 +898,23 @@ function initSnip({ empty, openHint }) {
   }
 
   // ─── Camera ──────────────────────────────────────────────────────────────
-  function openCamera() {
+  function openCamera({ exitWhenClosed = exitWhenDone } = {}) {
     if (camera) return;
     closeHistoryPanel();
     closeSettingsPanel();
     modalOpen = true; // blocks drop / paste / auto-scan while the camera is up
+    let gotResult = false;
     camera = openCameraScanner({
       onClose: () => {
         camera = null;
         modalOpen = false;
+        // The camera closes itself just before reporting a result, so decide after that call.
+        if (exitWhenClosed) queueMicrotask(() => gotResult || closeWindow());
       },
-      onResult: (codes) => void showCameraResults(codes),
+      onResult: (codes) => {
+        gotResult = true;
+        void showCameraResults(codes);
+      },
     });
   }
 
@@ -1438,7 +1448,7 @@ function initSnip({ empty, openHint }) {
     setTimeout(() => {
       modal.remove();
       modalOpen = false;
-      if (closeWindowAfter) {
+      if (closeWindowAfter || exitWhenDone) {
         closeWindow();
       } else {
         resetSelection();

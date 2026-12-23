@@ -2,7 +2,7 @@
 //! between scans. Menu labels are set by the page (`set_tray_labels`) so they
 //! follow the same language as the rest of the UI.
 
-use crate::{overlay, settings_window};
+use crate::{camera_window, overlay, settings_window};
 use tauri::{
     image::Image,
     menu::{Menu, MenuEvent, MenuItem, PredefinedMenuItem},
@@ -11,6 +11,7 @@ use tauri::{
 };
 
 const ID_SCAN: &str = "scan";
+const ID_CAMERA: &str = "camera";
 const ID_SETTINGS: &str = "settings";
 const ID_QUIT: &str = "quit";
 /// The menu has to be closed and faded out before we screenshot the screen.
@@ -19,6 +20,7 @@ const MENU_CLOSE_DELAY_MS: u64 = 350;
 /// Items kept so their text can change when the user switches language.
 pub struct TrayMenu {
     scan: MenuItem<tauri::Wry>,
+    camera: MenuItem<tauri::Wry>,
     settings: MenuItem<tauri::Wry>,
     quit: MenuItem<tauri::Wry>,
 }
@@ -26,9 +28,10 @@ pub struct TrayMenu {
 pub fn create(app: &AppHandle, hotkey: &str) -> tauri::Result<()> {
     // English until the page reports the user's language.
     let scan = MenuItem::with_id(app, ID_SCAN, "Scan screen", true, (!hotkey.is_empty()).then_some(hotkey))?;
+    let camera = MenuItem::with_id(app, ID_CAMERA, "Scan with camera", true, None::<&str>)?;
     let settings = MenuItem::with_id(app, ID_SETTINGS, "Settings…", true, None::<&str>)?;
     let quit = MenuItem::with_id(app, ID_QUIT, "Quit QRSnip", true, None::<&str>)?;
-    let menu = Menu::with_items(app, &[&scan, &settings, &PredefinedMenuItem::separator(app)?, &quit])?;
+    let menu = Menu::with_items(app, &[&scan, &camera, &settings, &PredefinedMenuItem::separator(app)?, &quit])?;
 
     let builder = TrayIconBuilder::with_id("main")
         .tooltip("QRSnip")
@@ -55,13 +58,14 @@ pub fn create(app: &AppHandle, hotkey: &str) -> tauri::Result<()> {
     };
 
     builder.build(app)?;
-    app.manage(TrayMenu { scan, settings, quit });
+    app.manage(TrayMenu { scan, camera, settings, quit });
     Ok(())
 }
 
 fn on_menu_event(app: &AppHandle, event: MenuEvent) {
     match event.id.as_ref() {
         ID_SCAN => overlay::start_scan_after(app, MENU_CLOSE_DELAY_MS),
+        ID_CAMERA => camera_window::open(app),
         ID_SETTINGS => settings_window::open(app),
         ID_QUIT => app.exit(0),
         _ => {}
@@ -69,8 +73,15 @@ fn on_menu_event(app: &AppHandle, event: MenuEvent) {
 }
 
 #[tauri::command]
-pub fn set_tray_labels(menu: State<TrayMenu>, scan: String, settings: String, quit: String) -> Result<(), String> {
+pub fn set_tray_labels(
+    menu: State<TrayMenu>,
+    scan: String,
+    camera: String,
+    settings: String,
+    quit: String,
+) -> Result<(), String> {
     menu.scan.set_text(scan).map_err(|e| e.to_string())?;
+    menu.camera.set_text(camera).map_err(|e| e.to_string())?;
     menu.settings.set_text(settings).map_err(|e| e.to_string())?;
     menu.quit.set_text(quit).map_err(|e| e.to_string())
 }
