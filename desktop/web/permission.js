@@ -1,6 +1,8 @@
 // ─── QRSnip desktop · "allow screen access" window ──────────────────────────
 // Opened by the scan hotkey/tray when macOS has not granted Screen Recording. It walks the
 // user through System Settings and, once the permission is visible to the app, offers to scan.
+// macOS often shows a new grant to a running app only after a restart, so after the user has
+// been to System Settings the primary action is "Restart QRSnip".
 
 (() => {
   const { invoke } = window.__TAURI__.core;
@@ -8,13 +10,14 @@
   const POLL_MS = 1000;
   const $ = (id) => document.getElementById(id);
   let allowed = false;
+  let opened = false;
 
   function render() {
-    document.querySelector(".pm").classList.toggle("is-allowed", allowed);
+    const pm = document.querySelector(".pm");
+    pm.classList.toggle("is-allowed", allowed);
+    pm.classList.toggle("is-opened", opened && !allowed);
     // Allowed: the page says so and offers the scan; the steps and the explanation are done with.
     $("title").textContent = t(allowed ? "welcome_perm_ok" : "notice_screen_permission_title");
-    $("later").hidden = allowed;
-    $("primary").textContent = t(allowed ? "perm_scan_now" : "notice_action_screen_settings");
     QRSnipUI.fitWindow("permission");
   }
 
@@ -35,17 +38,21 @@
       el.textContent = t(el.dataset.t);
     });
 
-    $("primary").addEventListener("click", async () => {
-      if (allowed) return void invoke("permission_scan_now");
+    $("settings").addEventListener("click", async () => {
       // Requesting first is what lists QRSnip in System Settings → Screen Recording.
       await invoke("request_screen_permission");
       await invoke("open_system_settings", { target: "screen_capture" });
+      opened = true;
+      render();
     });
-    $("later").addEventListener("click", () => void invoke("permission_close"));
     $("restart").addEventListener("click", () => void invoke("restart_app"));
+    $("scan").addEventListener("click", () => void invoke("permission_scan_now"));
+    $("later").addEventListener("click", () => void invoke("permission_close"));
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") void invoke("permission_close");
     });
+    // Back from System Settings: look again straight away instead of waiting for the next poll.
+    window.addEventListener("focus", () => void refresh().catch(() => {}));
 
     allowed = await invoke("screen_permission_status");
     render();

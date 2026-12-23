@@ -55,28 +55,25 @@
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.11);
 }
 .pm-num::before { counter-increment: step; content: counter(step); }
-.pm-link {
-  display: block;
-  margin: 6px 0 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--accent);
-  font: 600 12.5px var(--qrs-font);
-  cursor: pointer;
-}
-.pm-link:hover { text-decoration: underline; text-underline-offset: 3px; }
-.pm-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 3px; }
-
 .pm-foot { display: flex; justify-content: flex-end; gap: 10px; margin-top: 26px; }
-.pm-btn-later {
+.pm-btn-2,
+.pm.is-opened #settings {
   color: var(--text);
   background: rgba(255, 255, 255, 0.07);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.13);
 }
-.pm-btn-later:hover { background: rgba(255, 255, 255, 0.11); }
+.pm-btn-2:hover,
+.pm.is-opened #settings:hover { background: rgba(255, 255, 255, 0.11); }
 .pm-foot .wl-btn { min-width: 96px; }
 .pm-foot .wl-btn--primary { min-width: 148px; }
+.pm.is-opened #settings { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.13); }
+
+/* Footer per state: waiting → opened System Settings (restart picks the grant up) → allowed. */
+#restart, #scan { display: none; }
+.pm.is-opened #restart { display: inline-block; }
+.pm.is-opened #later { display: none; }
+.pm.is-allowed #later, .pm.is-allowed #settings, .pm.is-allowed #restart { display: none; }
+.pm.is-allowed #scan { display: inline-block; }
 
 /* Once allowed: only the confirmation and "Scan now" remain. */
 .pm.is-allowed .pm-steps, .pm.is-allowed .pm-head p { display: none; }
