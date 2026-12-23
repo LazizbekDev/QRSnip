@@ -18,11 +18,12 @@ pub struct Spec {
 pub const WELCOME: Spec = Spec { label: "welcome", page: "welcome.html", width: 560.0, height: 640.0, transparent_title_bar: true };
 pub const SETTINGS: Spec = Spec { label: "settings", page: "preferences.html", width: 520.0, height: 600.0, transparent_title_bar: true };
 pub const CAMERA: Spec = Spec { label: "camera", page: "camera.html", width: 720.0, height: 540.0, transparent_title_bar: true };
-const ALL: [&Spec; 3] = [&WELCOME, &SETTINGS, &CAMERA];
+pub const PERMISSION: Spec = Spec { label: "permission", page: "permission.html", width: 460.0, height: 520.0, transparent_title_bar: true };
+const ALL: [&Spec; 4] = [&WELCOME, &SETTINGS, &CAMERA, &PERMISSION];
 
 const MIN_WIDTH: f64 = 360.0;
 const MAX_WIDTH: f64 = 900.0;
-const MIN_HEIGHT: f64 = 360.0;
+const MIN_HEIGHT: f64 = 220.0;
 const MAX_HEIGHT: f64 = 820.0;
 
 /// Show the window, creating it if needed. Returns it and whether it was newly created.
