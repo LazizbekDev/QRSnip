@@ -90,7 +90,7 @@ if target == "firefox":
 assert m["manifest_version"] == 3
 assert re.fullmatch(r"\d+\.\d+\.\d+", m["version"]), m["version"]
 assert m.get("default_locale") == "en"
-for p in ["activeTab", "storage", "contextMenus", "tabs"]:
+for p in ["activeTab", "storage", "contextMenus", "scripting", "tabs"]:
     assert p in m["permissions"], f"missing {p}"
 assert "<all_urls>" not in m.get("host_permissions", []), "<all_urls> should stay removed"
 csp = m.get("content_security_policy", {}).get("extension_pages", "")
@@ -116,7 +116,7 @@ ALLOWED = set(os.environ["RUNTIME"].split()) | {
     "fonts/IBMPlexSans-Regular.woff2", "fonts/IBMPlexSans-Medium.woff2",
     "fonts/IBMPlexSans-SemiBold.woff2", "fonts/IBMPlexMono-Regular.woff2",
     "vendor/zxing-decoder.js", "vendor/zxing_reader.wasm",
-} | {f"_locales/{l}/messages.json" for l in LOCALES}
+} | {f"_locales/{l}/messages.json" for l in LOCALES} | {f"welcome-demo/{'zh' if l == 'zh_CN' else l}.png" for l in LOCALES}
 FORBIDDEN_SUBSTR = (
     "store-assets", "screenshot", "promo", "node_modules", "src/", "scripts/",
     ".md", ".svg", "icon512", "logo-source", "package.json", ".git",

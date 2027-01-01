@@ -8,6 +8,7 @@
     "build:extension": "node scripts/build-extension.mjs",
     "check:permissions": "node scripts/build-extension.mjs && node scripts/check-unused-permissions.mjs --root dist/staging-chrome",
     "check:shared": "node scripts/check-shared-purity.mjs",
+    "test:ux": "node --test tests/core-ux.test.mjs",
     "pack": "npm run check:shared && npm run build:decoder && bash pack.sh",
     "pack:firefox": "npm run check:shared && npm run build:decoder && bash pack.sh --firefox",
     "pack:all": "npm run check:shared && npm run build:decoder && bash pack.sh --all",

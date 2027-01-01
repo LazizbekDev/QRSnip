@@ -1,5 +1,16 @@
 # HANDOFF
 
+## v2.9.0 Core UX draft (2027-01-02; NOT released)
+
+Based on main commit `6869f5d`. The draft is local only; no remote branch or store upload was made.
+- Browser scans own a unique, temporary storage-session ID. Closing/retrying one scanner does not touch another; capture checks the expected active tab.
+- Right-click reads already-loaded image pixels using scripting + activeTab, with selected-image screenshot cropping when canvas access is blocked; unsupported frames/pages fall back to ordinary screen snipping. No new host permissions, no image fetch or upload.
+- Initial browser auto-scan opens one result directly (never auto-opens URL); multiple results keep the selectable markers. Manual and image decode proceed without fixed animation wait. New scans invalidate stale asynchronous auto-scan results.
+- Wi-Fi/OTP payloads and welcome demo codes are excluded from history; old credential entries are removed when the scanner opens. Scan history writes use a local lock. Review prompts first appear after three eligible scan sessions, no more than once per 30 days, and stop after clicking review.
+- No-camera first-run message and localized demo across 14 languages. Clipboard/action failures show an error rather than failing silently.
+- Automated: `npm run test:ux` (14 tests using mocked browser APIs), `npm run check:shared`, `npm run check:permissions`, `bash pack.sh --all`. Real Chrome/Firefox installation + end-to-end scanning still required; executable Chromium absent in the test shell and browser download blocked.
+- Before publishing: test the checklist in the delivered review notes, verify store permission wording (scripting only with activeTab), and confirm the credential-history migration behavior and translations. Shared UI changes also require desktop regression.
+
 Living status document. Update the "Current state" and "Next step" sections at the end of every working session so the next person (or Claude session) can resume cold.
 
 _Last updated: 2026-12-23_

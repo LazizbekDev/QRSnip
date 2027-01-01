@@ -9,20 +9,33 @@ const QRSnipPlatform = (() => {
   /** Firefox Add-ons reviews page. While empty, Firefox never asks for a rating. */
   const AMO_REVIEW_URL = "https://addons.mozilla.org/firefox/addon/qrsnip-qr-code-barcode-scanner/reviews/";
 
-  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const sessionId = new URLSearchParams(location.search).get("session");
+  const key = /^[a-f0-9-]{36}$/.test(sessionId || "") ? "qrsnip-session:" + sessionId : null;
+  const imageKey = key ? key + ":image" : null;
+  const sessionArea = chrome.storage.session || chrome.storage.local;
 
-  /** The background worker writes the session just before opening this tab; retry briefly on a slow write. */
-  async function readSession(attempts = 4, delayMs = 120) {
-    let last = {};
-    for (let i = 0; i < attempts; i++) {
-      last = await chrome.storage.local.get(["capturedImage", "scanSource", "openHint", "returnUrl"]);
-      // An intentional empty session (scanSource === "empty") is not a race.
-      if (last.capturedImage || last.openHint || last.scanSource === "empty") break;
-      if (i < attempts - 1) await sleep(delayMs);
+  async function readSession() {
+    if (!key) return {};
+    const data = await sessionArea.get([key, imageKey]);
+    return { ...(data[key] || {}), ...(data[imageKey] ? { capturedImage: data[imageKey] } : {}) };
+  }
+
+  async function releaseSession() {
+    if (imageKey) await sessionArea.remove(imageKey);
+  }
+
+  async function preserveSession(extra) {
+    if (!key) return;
+    const data = (await sessionArea.get(key))[key];
+    if (!data?.scanSource) return;
+    const { capturedImage, ...rest } = extra;
+    const next = { ...data, ...rest };
+    if (capturedImage) {
+      delete next.openHint;
+      if (next.scanSource === "image-crop") { next.scanSource = "image"; delete next.imageBounds; }
     }
-    // The hint is one-shot; the screenshot is freed by release() once the page has it.
-    if (last.openHint) await chrome.storage.local.remove(["openHint"]);
-    return last;
+    if (extra.openHint) { await sessionArea.remove(imageKey); next.scanSource = "empty"; }
+    await sessionArea.set({ [key]: next, ...(capturedImage ? { [imageKey]: capturedImage } : {}) });
   }
 
   /** @param {string} message */
@@ -46,9 +59,8 @@ const QRSnipPlatform = (() => {
 
     session: {
       read: readSession,
-      release: () => void chrome.storage.local.remove(["capturedImage", "scanSource"]),
-      // A notice has no screenshot; scanSource tells readSession() the empty session is intentional.
-      preserve: (extra) => chrome.storage.local.set(extra.openHint ? { ...extra, scanSource: "empty" } : extra),
+      release: () => void releaseSession().catch(console.warn),
+      preserve: preserveSession,
     },
 
     // The extension page is shown as soon as the tab opens.
@@ -56,7 +68,7 @@ const QRSnipPlatform = (() => {
 
     async closeScanner() {
       const res = await sendToBackground({ type: "qrsnip-close" });
-      if (!res) window.close();
+      if (!res?.ok) window.close();
     },
 
     async retryCapture() {

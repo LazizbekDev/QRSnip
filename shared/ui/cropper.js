@@ -17,18 +17,32 @@ document.addEventListener("DOMContentLoaded", async () => {
     return;
   }
 
+  let directImage = data.scanSource === "image";
+  let pendingCrop = data.imageBounds || null;
   bgImg.onload = async () => {
     // onload can fire before a large image is decoded; sampling it earlier reads blank pixels.
     await bgImg.decode().catch(() => {});
+    // A tainted cross-origin image cannot be copied from its canvas. Crop the
+    // already-captured visible pixels to the clicked image instead.
+    if (pendingCrop) {
+      const bounds = pendingCrop;
+      pendingCrop = null;
+      const cropped = cropToImageBounds(bgImg, bounds);
+      if (cropped) {
+        directImage = true;
+        bgImg.src = cropped;
+        return;
+      }
+    }
     // Protected (DRM) video and some secure surfaces capture as solid black.
-    if (isBlankCapture(bgImg)) {
+    if (!directImage && isBlankCapture(bgImg)) {
       bgImg.style.display = "none";
       bgImg.removeAttribute("src");
       document.body.classList.add("qrs-empty");
       void initSnip({ empty: true, openHint: "protected" });
       return;
     }
-    void initSnip({ empty: false, openHint: null });
+    void initSnip({ empty: false, openHint: null, directImage });
   };
   bgImg.onerror = () => {
     bgImg.style.display = "none";
@@ -40,6 +54,27 @@ document.addEventListener("DOMContentLoaded", async () => {
   // The page has the screenshot now; let the platform free its copy.
   QRSnipPlatform.session.release();
 });
+
+// Convert CSS viewport coordinates to pixels in the captured screenshot.
+function cropToImageBounds(img, bounds) {
+  try {
+    const { x, y, width, height, viewportWidth, viewportHeight } = bounds;
+    if (![x, y, width, height, viewportWidth, viewportHeight].every(Number.isFinite) ||
+        width <= 0 || height <= 0 || viewportWidth <= 0 || viewportHeight <= 0) return null;
+    const sx = img.naturalWidth / viewportWidth, sy = img.naturalHeight / viewportHeight;
+    const left = Math.max(0, Math.floor(x * sx));
+    const top = Math.max(0, Math.floor(y * sy));
+    const w = Math.min(img.naturalWidth, Math.ceil((x + width) * sx)) - left;
+    const h = Math.min(img.naturalHeight, Math.ceil((y + height) * sy)) - top;
+    if (w <= 0 || h <= 0) return null;
+    const canvas = document.createElement("canvas");
+    const scale = Math.min(1, 4096 / Math.max(w, h));
+    canvas.width = Math.max(1, Math.round(w * scale));
+    canvas.height = Math.max(1, Math.round(h * scale));
+    canvas.getContext("2d").drawImage(img, left, top, w, h, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL("image/png");
+  } catch (_) { return null; }
+}
 
 // Notice card presets — module scope so initSnip can use them immediately.
 const NOTICE_ICONS = {
@@ -134,7 +169,7 @@ function showEarlyToast(message, type = "error") {
   }
 }
 
-function initSnip({ empty, openHint, startWithCamera = false }) {
+function initSnip({ empty, openHint, startWithCamera = false, directImage = false }) {
   let overlay = null;
   let isSelecting = false;
   let startX = 0;
@@ -146,7 +181,8 @@ function initSnip({ empty, openHint, startWithCamera = false }) {
   let settingsOpen = false;
   let autoScanEnabled = true;
   let manualSnipEnabled = true;
-  let autoScanRunning = false;
+  let autoScanGeneration = 0;
+  let reviewCounted = false;
   let autoscanFoundCodes = false;
   let currentResults = [];
   let camera = null;
@@ -161,10 +197,13 @@ function initSnip({ empty, openHint, startWithCamera = false }) {
     autoScanEnabled = s.autoScanEnabled;
     manualSnipEnabled = s.manualSnipEnabled;
     syncOverlaySnipState();
-    if (!empty && autoScanEnabled) void runAutoScan();
+    if (!empty && directImage) void detectFromImageElement(document.getElementById("screenshot-bg"));
+    else if (!empty && autoScanEnabled) void runAutoScan({ autoOpenSingle: QRSnipPlatform.store !== "desktop" });
   });
 
   buildOverlay();
+  // Purge credentials stored by older builds as soon as a scanner opens.
+  void getHistory().catch(console.warn);
   bindGlobalDropPaste();
   QRSnipPlatform.scannerReady();
   // Opened straight into the camera (the desktop camera window).
@@ -436,6 +475,9 @@ function initSnip({ empty, openHint, startWithCamera = false }) {
       overlay.setPointerCapture(e.pointerId);
     } catch (_) {}
 
+    ++autoScanGeneration;
+    clearAutoscanChips();
+    overlay.classList.remove("qrs-overlay--autoscan");
     isSelecting = true;
     startX = e.clientX;
     startY = e.clientY;
@@ -480,6 +522,7 @@ function initSnip({ empty, openHint, startWithCamera = false }) {
 
     if (w < 10 || h < 10) {
       resetSelection();
+      if (autoScanEnabled) void runAutoScan();
       return;
     }
 
@@ -521,6 +564,7 @@ function initSnip({ empty, openHint, startWithCamera = false }) {
       else if (primaryBtn) primaryBtn.click();
     }
     if (e.key === "Enter") {
+      if (e.target instanceof Element && e.target.closest("button, a, input, select, textarea")) return;
       e.preventDefault();
       const primary = document.getElementById("qrs-primary-btn");
       if (primary) primary.click();
@@ -552,7 +596,7 @@ function initSnip({ empty, openHint, startWithCamera = false }) {
       return;
     }
     const modal = document.getElementById("qrs-modal");
-    if (modal) dismissModal(modal, false);
+    if (modal) modal.remove();
     resetSelection();
     clearAutoscanChips();
     overlay?.classList.remove("qrs-overlay--autoscan");
@@ -672,7 +716,8 @@ function initSnip({ empty, openHint, startWithCamera = false }) {
     const parsed = parsePayload(det.rawValue, det.format);
     currentResults = [parsed];
     resultFromCamera = false;
-    await addHistoryEntry({ format: parsed.format, type: parsed.type, raw: parsed.raw });    showResultModal(parsed);
+    showResultModal(parsed);
+    saveResultsToHistory([parsed]);
   }
 
   function renderAutoscanChips(detections) {
@@ -703,13 +748,14 @@ function initSnip({ empty, openHint, startWithCamera = false }) {
     });
   }
 
-  async function runAutoScan({ enhance = false } = {}) {
-    if (autoScanRunning || modalOpen) return;
+  async function runAutoScan({ enhance = false, autoOpenSingle = false } = {}) {
+    if (modalOpen) return;
+    const generation = ++autoScanGeneration;
 
     const img = document.getElementById("screenshot-bg");
     if (!img?.src || img.style.display === "none" || !img.naturalWidth) return;
 
-    autoScanRunning = true;
+    const imageSource = img.src;
     autoscanFoundCodes = false;
     clearAutoscanChips();
     overlay.classList.add("qrs-overlay--autoscan");
@@ -717,14 +763,11 @@ function initSnip({ empty, openHint, startWithCamera = false }) {
     startAutoscanFx();
     setDockHintText(t("hint_detecting"));
 
-    const fxStarted = performance.now();
-    const MIN_FX_MS = 450;
 
     try {
       await initDecoder();
       const detections = await detectCodesWithBounds(img, { enhance });
-      const elapsed = performance.now() - fxStarted;
-      if (elapsed < MIN_FX_MS) await sleep(MIN_FX_MS - elapsed);
+      if (generation !== autoScanGeneration || img.src !== imageSource || modalOpen || isSelecting) return;
 
       finishAutoscanFx();
 
@@ -733,7 +776,6 @@ function initSnip({ empty, openHint, startWithCamera = false }) {
         document.getElementById("qrs-autoscan-fx")?.remove();
         setDockHintText(autoscanDockHint(0));
         showToast(t("toast_no_codes_area"), "info");
-        autoScanRunning = false;
         return;
       }
 
@@ -741,7 +783,9 @@ function initSnip({ empty, openHint, startWithCamera = false }) {
       syncOverlaySnipState();
       renderAutoscanChips(detections);
       setDockHintText(autoscanDockHint(detections.length));
+      if (autoOpenSingle && !historyOpen && !settingsOpen && detections.length === 1) void openAutoscanResult(detections[0]);
     } catch (err) {
+      if (generation !== autoScanGeneration || img.src !== imageSource) return;
       console.error("[QRSnip] Auto-scan failed:", err);
       finishAutoscanFx();
       overlay.classList.remove("qrs-overlay--autoscan");
@@ -752,20 +796,18 @@ function initSnip({ empty, openHint, startWithCamera = false }) {
       showToast(t("toast_autoscan_failed"), "error");
     }
 
-    autoScanRunning = false;
   }
 
   // ─── Capture & Decode ────────────────────────────────────────────────────
   async function captureSelection(rect) {
+    const generation = ++autoScanGeneration;
     clearAutoscanChips();
     overlay?.classList.remove("qrs-overlay--autoscan");
 
     const scanEl = buildScanAnimation(rect);
     overlay.appendChild(scanEl);
 
-    const duration = Math.min(900, Math.max(420, Math.max(rect.width, rect.height) * 1.2));
-    scanEl.style.setProperty("--qrs-scan-ms", duration + "ms");
-    await sleep(duration);
+    scanEl.style.setProperty("--qrs-scan-ms", "160ms");
 
     const img = document.getElementById("screenshot-bg");
     if (!img || !img.src || img.style.display === "none") {
@@ -775,37 +817,37 @@ function initSnip({ empty, openHint, startWithCamera = false }) {
       return;
     }
 
-    const dpr = window.devicePixelRatio || 1;
+    const nat = viewportRectToNatural(img, rect);
+    const x = Math.max(0, Math.floor(nat.x));
+    const y = Math.max(0, Math.floor(nat.y));
+    const width = Math.min(img.naturalWidth, Math.ceil(nat.x + nat.width)) - x;
+    const height = Math.min(img.naturalHeight, Math.ceil(nat.y + nat.height)) - y;
+    if (width <= 0 || height <= 0) {
+      scanEl.remove();
+      showToast(t("toast_no_code_crop"), "info");
+      resetSelection();
+      return;
+    }
+    const scale = Math.min(1, 4096 / Math.max(width, height));
     const canvas = document.createElement("canvas");
-    canvas.width = Math.max(1, Math.round(rect.width * dpr));
-    canvas.height = Math.max(1, Math.round(rect.height * dpr));
-    const ctx = canvas.getContext("2d");
-
-    const natRect = viewportRectToNatural(img, rect);
-
-    ctx.drawImage(
-      img,
-      natRect.x,
-      natRect.y,
-      natRect.width,
-      natRect.height,
-      0,
-      0,
-      canvas.width,
-      canvas.height
-    );
-
-    scanEl.classList.add("qrs-scan-wrap--success");
-    await sleep(120);
-    scanEl.remove();
-
-    await detectFromCanvas(canvas);
+    canvas.width = Math.max(1, Math.round(width * scale));
+    canvas.height = Math.max(1, Math.round(height * scale));
+    canvas.getContext("2d").drawImage(img, x, y, width, height, 0, 0, canvas.width, canvas.height);
+    try { await detectFromCanvas(canvas, generation); }
+    finally { scanEl.remove(); }
   }
 
-  async function detectFromCanvas(canvas) {
+  function saveResultsToHistory(results) {
+    void (async () => {
+      for (const r of results) await addHistoryEntry({ format: r.format, type: r.type, raw: r.raw });
+    })().catch(console.warn);
+  }
+
+  async function detectFromCanvas(canvas, generation) {
     try {
       await initDecoder();
     } catch (_) {
+      if (generation !== autoScanGeneration) return;
       showToast(t("toast_decoder_unavailable"), "error");
       resetSelection();
       return;
@@ -815,11 +857,13 @@ function initSnip({ empty, openHint, startWithCamera = false }) {
     try {
       barcodes = await detectCodes(canvas, { enhance: true });
     } catch (_) {
+      if (generation !== autoScanGeneration) return;
       showToast(t("toast_decode_error"), "error");
       resetSelection();
       return;
     }
 
+    if (generation !== autoScanGeneration || modalOpen) return;
     if (!barcodes.length) {
       showToast(t("toast_no_code_crop"), "info");
       resetSelection();
@@ -832,10 +876,7 @@ function initSnip({ empty, openHint, startWithCamera = false }) {
     currentResults = results;
     resultFromCamera = false;
 
-    // Persist all detections to history
-    for (const r of results) {
-      await addHistoryEntry({ format: r.format, type: r.type, raw: r.raw });
-    }
+    saveResultsToHistory(results);
 
     if (results.length === 1) {
       showResultModal(results[0]);
@@ -845,6 +886,8 @@ function initSnip({ empty, openHint, startWithCamera = false }) {
   }
 
   async function detectFromImageElement(imgEl) {
+    const generation = ++autoScanGeneration;
+    const source = imgEl.src;
     try {
       await initDecoder();
     } catch (_) {
@@ -852,6 +895,7 @@ function initSnip({ empty, openHint, startWithCamera = false }) {
       return;
     }
 
+    if (generation !== autoScanGeneration || source !== imgEl.src || modalOpen) return;
     const scanRect = {
       x: Math.round(window.innerWidth * 0.15),
       y: Math.round(window.innerHeight * 0.15),
@@ -860,21 +904,20 @@ function initSnip({ empty, openHint, startWithCamera = false }) {
     };
     const scanEl = buildScanAnimation(scanRect);
     overlay.appendChild(scanEl);
-    scanEl.style.setProperty("--qrs-scan-ms", "700ms");
-    await sleep(700);
+    scanEl.style.setProperty("--qrs-scan-ms", "160ms");
 
     let barcodes = [];
     try {
       barcodes = await detectCodes(imgEl, { enhance: true });
     } catch (_) {
       scanEl.remove();
+      if (generation !== autoScanGeneration) return;
       showToast(t("toast_decode_image"), "error");
       return;
     }
 
-    scanEl.classList.add("qrs-scan-wrap--success");
-    await sleep(120);
     scanEl.remove();
+    if (generation !== autoScanGeneration || source !== imgEl.src || modalOpen) return;
 
     if (!barcodes.length) {
       showToast(t("toast_no_code_image"), "info");
@@ -886,9 +929,7 @@ function initSnip({ empty, openHint, startWithCamera = false }) {
     );
     currentResults = results;
     resultFromCamera = false;
-    for (const r of results) {
-      await addHistoryEntry({ format: r.format, type: r.type, raw: r.raw });
-    }
+    saveResultsToHistory(results);
 
     if (results.length === 1) {
       showResultModal(results[0]);
@@ -900,6 +941,9 @@ function initSnip({ empty, openHint, startWithCamera = false }) {
   // ─── Camera ──────────────────────────────────────────────────────────────
   function openCamera({ exitWhenClosed = exitWhenDone } = {}) {
     if (camera) return;
+    ++autoScanGeneration;
+    clearAutoscanChips();
+    overlay?.classList.remove("qrs-overlay--autoscan");
     closeHistoryPanel();
     closeSettingsPanel();
     modalOpen = true; // blocks drop / paste / auto-scan while the camera is up
@@ -923,9 +967,7 @@ function initSnip({ empty, openHint, startWithCamera = false }) {
     currentResults = results;
     resultFromCamera = true;
     modalOpen = true;
-    for (const r of results) {
-      await addHistoryEntry({ format: r.format, type: r.type, raw: r.raw });
-    }
+    saveResultsToHistory(results);
     if (results.length === 1) showResultModal(results[0]);
     else showMultiResultModal(results);
   }
@@ -960,17 +1002,31 @@ function initSnip({ empty, openHint, startWithCamera = false }) {
   }
 
   async function loadImageFile(file) {
-    const dataUrl = await readFileAsDataURL(file);
+    const loadGeneration = ++autoScanGeneration;
+    clearAutoscanChips();
+    overlay?.classList.remove("qrs-overlay--autoscan");
+    let dataUrl;
+    try { dataUrl = await readFileAsDataURL(file); }
+    catch (_) { showToast(t("toast_decode_image"), "error"); return; }
+    if (loadGeneration !== autoScanGeneration) return;
     const bgImg = document.getElementById("screenshot-bg");
     hideNotice();
     bgImg.style.display = "block";
     document.body.classList.remove("qrs-empty");
 
-    await new Promise((resolve) => {
-      bgImg.onload = resolve;
-      bgImg.onerror = resolve;
+    try {
+      bgImg.onload = null;
+      bgImg.onerror = null;
       bgImg.src = dataUrl;
-    });
+      await bgImg.decode();
+    } catch (_) {
+      if (bgImg.src !== dataUrl) return;
+      bgImg.style.display = "none";
+      document.body.classList.add("qrs-empty");
+      showToast(t("toast_decode_image"), "error");
+      return;
+    }
+    if (loadGeneration !== autoScanGeneration || bgImg.src !== dataUrl) return;
 
     const hint = document.getElementById("qrs-dock-hint");
     if (hint && !autoScanEnabled) {
@@ -978,7 +1034,7 @@ function initSnip({ empty, openHint, startWithCamera = false }) {
     }
 
     if (autoScanEnabled) {
-      await runAutoScan({ enhance: true });
+      await runAutoScan({ enhance: true, autoOpenSingle: QRSnipPlatform.store !== "desktop" });
     } else {
       await detectFromImageElement(bgImg);
     }
@@ -1022,7 +1078,7 @@ function initSnip({ empty, openHint, startWithCamera = false }) {
   }
 
   // ─── Result Modal (single) ───────────────────────────────────────────────
-  function showResultModal(parsed) {
+  function showResultModal(parsed, { fromHistory = false } = {}) {
     modalOpen = true;
     document.getElementById("qrs-modal")?.remove();
 
@@ -1102,20 +1158,24 @@ function initSnip({ empty, openHint, startWithCamera = false }) {
     });
 
     wireResultModal(modal, parsed, primaryIsCopy);
-    attachReviewPrompt(modal, [parsed]);
+    if (!fromHistory) void attachReviewPrompt(modal, [parsed]);
   }
 
   // ─── Review row ──────────────────────────────────────────────────────────
-  // One compact row at the bottom of every successful result. Asked of every
-  // user, no incentive. "Not now" hides it for this result only.
+  // A neutral rating request, at most once every 30 days after three eligible sessions.
 
-  function attachReviewPrompt(modal, results) {
+  async function attachReviewPrompt(modal, results) {
+    if (reviewCounted) return;
     // Not the moment to ask while we're warning about a risky link.
     if (results.some((r) => r.link && (r.link.level === "warn" || r.link.level === "danger"))) return;
     // Nothing to rate yet on the first-run sample.
     if (results.some((r) => isWelcomeDemoText(r.raw))) return;
     const inner = modal.querySelector(".qrs-modal-inner");
     if (!REVIEW_URL || !inner) return;
+    reviewCounted = true;
+    try {
+      if (!(await reserveReviewPrompt()) || !modal.isConnected) return;
+    } catch (_) { return; }
 
     const el = document.createElement("div");
     el.id = "qrs-review-prompt";
@@ -1131,6 +1191,7 @@ function initSnip({ empty, openHint, startWithCamera = false }) {
     `;
     inner.appendChild(el);
     el.querySelector("#qrs-review-later")?.addEventListener("click", () => el.remove());
+    el.querySelector("#qrs-review-link")?.addEventListener("click", () => { void markReviewClicked().catch(console.warn); });
   }
 
   function wireResultModal(modal, parsed, primaryIsCopy) {
@@ -1144,8 +1205,10 @@ function initSnip({ empty, openHint, startWithCamera = false }) {
     });
 
     const doCopy = async (btn) => {
-      await navigator.clipboard.writeText(parsed.copyValue);
-      if (btn) markCopied(btn);
+      try {
+        await navigator.clipboard.writeText(parsed.copyValue);
+        if (btn) markCopied(btn);
+      } catch (_) { showToast(t("toast_action_failed"), "error"); }
     };
 
     const copyBtn = document.getElementById("qrs-copy-btn");
@@ -1155,7 +1218,8 @@ function initSnip({ empty, openHint, startWithCamera = false }) {
 
     document.getElementById("qrs-copy-inline")?.addEventListener("click", async (e) => {
       e.stopPropagation();
-      await navigator.clipboard.writeText(parsed.copyValue);
+      try { await navigator.clipboard.writeText(parsed.copyValue); }
+      catch (_) { showToast(t("toast_action_failed"), "error"); return; }
       const inline = e.currentTarget;
       inline.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
       inline.style.color = "var(--qrs-success)";
@@ -1164,7 +1228,9 @@ function initSnip({ empty, openHint, startWithCamera = false }) {
     const primaryBtn = document.getElementById("qrs-primary-btn");
     if (primaryBtn && parsed.primary) {
       primaryBtn.addEventListener("click", async () => {
-        const result = await runPrimaryAction(parsed.primary);
+        let result;
+        try { result = await runPrimaryAction(parsed.primary); }
+        catch (_) { showToast(t("toast_action_failed"), "error"); return; }
         if (result === "copied") {
           markCopied(primaryBtn);
         } else if (result === "saved") {
@@ -1419,7 +1485,7 @@ function initSnip({ empty, openHint, startWithCamera = false }) {
     requestAnimationFrame(() => {
       requestAnimationFrame(() => modal.classList.add("qrs-modal--visible"));
     });
-    attachReviewPrompt(modal, results);
+    void attachReviewPrompt(modal, results);
 
     document.getElementById("qrs-close-btn")?.addEventListener("click", () =>
       dismissModal(modal, false)
@@ -1447,6 +1513,7 @@ function initSnip({ empty, openHint, startWithCamera = false }) {
     modal.classList.remove("qrs-modal--visible");
     setTimeout(() => {
       modal.remove();
+      if (document.getElementById("qrs-modal")) return;
       modalOpen = false;
       if (closeWindowAfter || exitWhenDone) {
         closeWindow();
@@ -1536,7 +1603,7 @@ function initSnip({ empty, openHint, startWithCamera = false }) {
         if (!entry) return;
         closeHistoryPanel();
         resultFromCamera = false;
-        showResultModal(parsePayload(entry.raw, entry.format));
+        showResultModal(parsePayload(entry.raw, entry.format), { fromHistory: true });
       });
     });
   }
@@ -1667,6 +1734,7 @@ function initSnip({ empty, openHint, startWithCamera = false }) {
       if (autoScanEnabled) {
         void runAutoScan();
       } else {
+        ++autoScanGeneration;
         clearAutoscanChips();
         overlay?.classList.remove("qrs-overlay--autoscan");
         syncOverlaySnipState();
