@@ -19,7 +19,7 @@
  * @property {(keys: string|string[]) => Promise<void>} storage.remove
  *
  * @property {Object} session  The screenshot (or reason for none) handed to the scanner page.
- * @property {() => Promise<{capturedImage?: string, openHint?: string, openCamera?: boolean, returnUrl?: string}>} session.read
+ * @property {() => Promise<{capturedImage?: string, openHint?: string, openCamera?: boolean, returnUrl?: string, scanSource?: string, imageBounds?: object}>} session.read
  *   capturedImage is anything usable as <img src>. openHint is a notice reason key
  *   (see NOTICE_REASONS in cropper.js). openCamera starts the scanner with the camera open.
  * @property {() => void} session.release     The page has taken over the screenshot; free it.

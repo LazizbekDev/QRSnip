@@ -5,6 +5,9 @@
 document.addEventListener("DOMContentLoaded", async () => {
   initI18n((await getSettings()).language);
   document.title = t("welcome_title");
+  const demo = document.getElementById("demo");
+  demo.src = QRSnipPlatform.assetUrl(`welcome-demo/${getLocale()}.png`);
+  demo.alt = t("welcome_demo_text");
   document.querySelectorAll("[data-t]").forEach((el) => {
     el.textContent = t(el.dataset.t);
   });
